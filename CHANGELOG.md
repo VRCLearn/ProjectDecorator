@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] - 2026-12-04
+
+### Fixed
+
+- Refresh the favorite star when the pointer moves between items, over empty space or out of the Project window in tree, list and thumbnail views.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added
@@ -13,4 +19,5 @@
 - Official-template VPM installation website, verified package index and automated release workflows.
 - MIT or Apache-2.0 license choice, retaining MIT notices for original settings style and header/tab-layout portions.
 
+[0.1.1]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.1
 [0.1.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.0
