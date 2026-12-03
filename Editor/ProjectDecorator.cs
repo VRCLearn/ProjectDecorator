@@ -184,9 +184,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             return window != null && BrowserType.IsInstanceOfType(window) ? window : null;
         }
 
-        private static BrowserContext Context(Rect row, bool? nativeTree = null, bool? nativeListMode = null)
+        private static BrowserContext Context(Rect row, bool? nativeTree = null, bool? nativeListMode = null, EditorWindow browser = null)
         {
-            EditorWindow browser = CurrentBrowser();
+            browser = browser ?? CurrentBrowser();
             if (browser == null)
                 return null;
             bool twoColumns = Convert.ToInt32(Read(browser, "m_ViewMode")) == 1;
@@ -235,12 +235,27 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         internal static void DrawItem(int instanceId, Rect rect)
         {
-            if (!TryGetItemGuid(instanceId, out string guid) || Event.current == null)
+            Event evt = Event.current;
+            if (evt == null)
                 return;
-            BrowserContext context = Context(rect);
-            if (context == null)
+            EditorWindow browser = CurrentBrowser();
+            if (browser == null)
                 return;
             ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            if (settings.showFavoriteStars)
+            {
+                // ProjectBrowser does not request hover events by default. Repaint
+                // even over empty space so the previous row's star is cleared.
+                if (!browser.wantsMouseMove)
+                    browser.wantsMouseMove = true;
+                if (!browser.wantsMouseEnterLeaveWindow)
+                    browser.wantsMouseEnterLeaveWindow = true;
+                if (evt.rawType == EventType.MouseMove || evt.rawType == EventType.MouseEnterWindow || evt.rawType == EventType.MouseLeaveWindow)
+                    browser.Repaint();
+            }
+            if (!TryGetItemGuid(instanceId, out string guid))
+                return;
+            BrowserContext context = Context(rect, browser: browser);
             AssetInfo asset = GetAsset(guid);
             if (asset == null || string.IsNullOrEmpty(asset.path) || (Selection.Contains(instanceId) && EditorGUIUtility.editingTextField))
                 return;
@@ -252,7 +267,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 Rect star = FavoriteStarRect(rect, context.listMode);
                 bool favorite = settings.IsFavorite(guid);
-                if (favorite || rect.Contains(Event.current.mousePosition))
+                bool hovered = rect.Contains(evt.mousePosition) &&
+                    (evt.type != EventType.Repaint || EditorWindow.mouseOverWindow == browser);
+                if (favorite || hovered)
                 {
                     if (GUI.Button(star, SettingsLocalization.Content(string.Empty, favorite ? "Remove Favorite" : "Add Favorite"), GUIStyle.none))
                         settings.ToggleFavorite(guid);
