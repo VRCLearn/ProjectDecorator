@@ -8,7 +8,16 @@
         "email": "vpm@vrclearn.com"
     },
     "description": "Customize Unity Project folders with colors, corner badges and tree regions, and keep personal asset favorites. By VRCLearn.",
+    "localizations": {
+        "zh-CN": {
+            "description": "为 Unity 的项目窗口文件夹设置颜色、角标和目录树分区，并收藏常用资源。由 VRCLearn 提供。"
+        },
+        "ja-JP": {
+            "description": "Unity の Project ウィンドウでフォルダーに色やコーナーバッジ、ツリーの区画を設定し、よく使うアセットをお気に入りに登録できます。VRCLearn 提供。"
+        }
+    },
     "bannerUrl": "vrclearn-banner.png",
+    "bannerDarkUrl": "vrclearn-banner-dark.png",
   "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
     "infoLink": {
         "url": "https://github.com/VRCLearn/ProjectDecorator",
