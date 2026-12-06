@@ -9,6 +9,7 @@
     },
     "description": "Customize Unity Project folders with colors, corner badges and tree regions, and keep personal asset favorites. By VRCLearn.",
     "bannerUrl": "vrclearn-banner.png",
+  "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
     "infoLink": {
         "url": "https://github.com/VRCLearn/ProjectDecorator",
         "text": "Source and documentation"
