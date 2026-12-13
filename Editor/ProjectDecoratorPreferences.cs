@@ -9,11 +9,14 @@ namespace VRCLearn.ProjectDecorator.Editor
 {
     internal static class ProjectDecoratorPreferences
     {
+        // Unity can derive the parent priority from any child. Keep each plugin in its own range.
+        // UnityDecorator: Hierarchy 10-29, Inspector 30-49, Project 50-69, Animation 70-89.
+        private const int MenuPriority = 50;
         private const string MenuRoot = "Tools/UnityDecorator/ProjectDecorator/";
         private const string LanguageMenu = MenuRoot + "Language/";
         private static int selectedTabIndex;
 
-        [MenuItem(MenuRoot + "Settings", priority = 20)]
+        [MenuItem(MenuRoot + "Settings", false, MenuPriority)]
         private static void OpenSettings() => SettingsService.OpenUserPreferences("Preferences/ProjectDecorator");
 
         [SettingsProvider]
@@ -96,7 +99,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        [MenuItem(MenuRoot + "Restore Default Settings…", priority = 40)]
+        [MenuItem(MenuRoot + "Restore Default Settings…", false, MenuPriority + 18)]
         private static void RestoreDefaults()
         {
             if (EditorUtility.DisplayDialog(SettingsLocalization.Text("Restore Default Settings"),
@@ -111,17 +114,17 @@ namespace VRCLearn.ProjectDecorator.Editor
             InternalEditorUtility.RepaintAllViews();
         }
 
-        [MenuItem(LanguageMenu + "Auto")]
+        [MenuItem(LanguageMenu + "Auto", false, MenuPriority + 1)]
         private static void AutoLanguage() => SelectLanguage(SettingsLanguage.Auto);
-        [MenuItem(LanguageMenu + "English")]
+        [MenuItem(LanguageMenu + "English", false, MenuPriority + 2)]
         private static void EnglishLanguage() => SelectLanguage(SettingsLanguage.English);
-        [MenuItem(LanguageMenu + "日本語")]
+        [MenuItem(LanguageMenu + "日本語", false, MenuPriority + 3)]
         private static void JapaneseLanguage() => SelectLanguage(SettingsLanguage.Japanese);
-        [MenuItem(LanguageMenu + "한국어")]
+        [MenuItem(LanguageMenu + "한국어", false, MenuPriority + 4)]
         private static void KoreanLanguage() => SelectLanguage(SettingsLanguage.Korean);
-        [MenuItem(LanguageMenu + "繁體中文")]
+        [MenuItem(LanguageMenu + "繁體中文", false, MenuPriority + 5)]
         private static void TraditionalLanguage() => SelectLanguage(SettingsLanguage.TraditionalChinese);
-        [MenuItem(LanguageMenu + "简体中文")]
+        [MenuItem(LanguageMenu + "简体中文", false, MenuPriority + 6)]
         private static void SimplifiedLanguage() => SelectLanguage(SettingsLanguage.SimplifiedChinese);
     }
 }
