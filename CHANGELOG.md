@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Match HierarchyDecorator's tree guides with solid branches, dashed ancestor lines and one-pixel strokes. Customize both line styles, color and horizontal connectors in Visual settings.
+- End each branch at its last child and leave space for folder icons and foldout arrows.
+
 ## [0.2.0] - 2026-12-13
 
 ### Upgrade notes

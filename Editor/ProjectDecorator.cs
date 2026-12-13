@@ -24,6 +24,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static readonly Dictionary<string, Texture> Icons = new Dictionary<string, Texture>();
         private static Delegate treeHook;
         private static Delegate contentHook;
+        private static Texture2D treeLinePattern;
 
         private sealed class AssetInfo
         {
@@ -75,6 +76,8 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void RemoveNativeHooks()
         {
+            if (treeLinePattern != null)
+                UnityEngine.Object.DestroyImmediate(treeLinePattern);
             if (treeHook != null)
                 TreeGUIType.GetEvent("postAssetIconDrawCallback", Any).GetRemoveMethod(true).Invoke(null, new object[] { treeHook });
             if (contentHook != null)
@@ -304,7 +307,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     GUI.DrawTexture(iconRect, nativeIcon, ScaleMode.ScaleToFit);
             }
             if (settings.treeLines)
-                DrawTreeLines(iconRect, (TreeViewItem)item, gui);
+                DrawTreeLines(iconRect, (TreeViewItem)item, gui, settings);
             if (settings.contentHints && asset.folder)
                 DrawContents(iconRect, (TreeViewItem)item, TreeViewport(context).xMax, guid);
             if (settings.decorationsEnabled && asset.folder)
@@ -315,25 +318,87 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private static void DrawTreeLines(Rect icon, TreeViewItem item, object gui)
+        private static void DrawTreeLines(Rect icon, TreeViewItem item, object gui, ProjectDecoratorSettings settings)
         {
-            Color color = EditorGUIUtility.isProSkin ? new Color(1, 1, 1, 0.17f) : new Color(0, 0, 0, 0.22f);
-            float foldout = icon.x - icon.width / 2;
+            if (item.depth <= 0)
+                return;
+            float pixel = 1f / EditorGUIUtility.pixelsPerPoint;
+            float foldout = icon.x - icon.width * 0.5f;
             float indent = (float)Call(gui, "GetContentIndent", item);
-            for (TreeViewItem child = item; child.parent != null && child.parent.depth >= 0; child = child.parent)
+            Color tint = settings.treeLineColor;
+            tint.a *= 0.6f;
+            Color previous = GUI.color;
+            GUI.color *= tint;
+            try
             {
-                TreeViewItem parent = child.parent;
-                var children = parent.children;
-                bool last = children != null && children.Count > 0 && children[children.Count - 1] == child;
-                if (child != item && last)
-                    continue;
-                float x = foldout - indent + (float)Call(gui, "GetContentIndent", parent);
-                if (x < 0)
-                    break;
-                EditorGUI.DrawRect(new Rect(x, icon.y, 1, last ? icon.height / 2 : icon.height), color);
-                if (child == item)
-                    EditorGUI.DrawRect(new Rect(x, icon.center.y, Mathf.Max(0, (item.hasChildren ? foldout - 6 : icon.x - 2) - x), 1), color);
+                for (TreeViewItem child = item; child.parent != null && child.parent.depth >= 0; child = child.parent)
+                {
+                    TreeViewItem parent = child.parent;
+                    var siblings = parent.children;
+                    if (siblings == null || siblings.Count == 0)
+                        break;
+                    // FindItem can return a different wrapper than the one in the parent's list.
+                    bool last = siblings[siblings.Count - 1]?.id == child.id;
+                    if (child != item && last)
+                        continue;
+                    float x = foldout - indent + (float)Call(gui, "GetContentIndent", parent);
+                    if (x < 0)
+                        break;
+                    if (child != item)
+                    {
+                        DrawTreeSegment(x, icon.y, icon.yMax, false, settings.ancestorStyle, pixel);
+                        continue;
+                    }
+
+                    bool first = siblings[0]?.id == child.id;
+                    float top = first ? icon.y - Mathf.Max(0f, icon.height * 0.5f - 4f) : icon.y;
+                    DrawTreeSegment(x, top, last ? icon.center.y : icon.yMax, false, settings.branchStyle, pixel);
+                    if (settings.horizontalLines)
+                    {
+                        // The continuing stem already owns the junction pixel.
+                        float end = item.hasChildren ? foldout - 6f : icon.x - 3f;
+                        DrawTreeSegment(icon.center.y, last ? x : x + pixel, end, true, settings.branchStyle, pixel);
+                    }
+                }
             }
+            finally
+            {
+                GUI.color = previous;
+            }
+        }
+
+        private static void DrawTreeSegment(float axis, float start, float end, bool horizontal, TreeLineStyle style, float pixel)
+        {
+            axis = Mathf.Round(axis / pixel) * pixel;
+            start = Mathf.Round(start / pixel) * pixel;
+            float length = Mathf.Round(end / pixel) * pixel - start;
+            if (length <= 0f)
+                return;
+            Rect rect = horizontal ? new Rect(start, axis, length, pixel) : new Rect(axis, start, pixel, length);
+            if (style == TreeLineStyle.Solid)
+            {
+                GUI.DrawTexture(rect, EditorGUIUtility.whiteTexture);
+                return;
+            }
+
+            // Repeat one opaque texel and one gap in either direction in a single draw.
+            if (treeLinePattern == null)
+            {
+                treeLinePattern = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+                {
+                    hideFlags = HideFlags.HideAndDontSave,
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Repeat
+                };
+                treeLinePattern.SetPixel(0, 1, Color.white);
+                treeLinePattern.SetPixel(0, 0, Color.clear);
+                treeLinePattern.SetPixel(1, 1, Color.clear);
+                treeLinePattern.SetPixel(1, 0, Color.clear);
+                treeLinePattern.Apply(false, true);
+            }
+            float repeats = length / (style == TreeLineStyle.Dotted ? 2f : 4f);
+            Rect uv = horizontal ? new Rect(0f, 0.5f, repeats, 0.5f) : new Rect(0f, 1f - repeats, 0.5f, repeats);
+            GUI.DrawTextureWithTexCoords(rect, treeLinePattern, uv);
         }
 
         private static void DrawContents(Rect icon, TreeViewItem item, float right, string guid)

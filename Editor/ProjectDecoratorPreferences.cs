@@ -72,6 +72,15 @@ namespace VRCLearn.ProjectDecorator.Editor
                         EditorGUILayout.Space(9f);
                         EditorGUILayout.LabelField(SettingsLocalization.Text("Project Tree"), ProjectDecoratorStyle.BoxHeader);
                         settings.treeLines = EditorGUILayout.Toggle(SettingsLocalization.Content("Hierarchy Lines"), settings.treeLines);
+                        using (new EditorGUI.IndentLevelScope())
+                        using (new EditorGUI.DisabledScope(!settings.treeLines))
+                        {
+                            settings.treeLineColor = EditorGUILayout.ColorField(SettingsLocalization.Content("Line Color"), settings.treeLineColor);
+                            GUIContent[] styles = { SettingsLocalization.Content("Solid"), SettingsLocalization.Content("Dashed"), SettingsLocalization.Content("Dotted") };
+                            settings.branchStyle = (TreeLineStyle)EditorGUILayout.Popup(SettingsLocalization.Content("Direct Branches"), (int)settings.branchStyle, styles);
+                            settings.ancestorStyle = (TreeLineStyle)EditorGUILayout.Popup(SettingsLocalization.Content("Ancestor Lines"), (int)settings.ancestorStyle, styles);
+                            settings.horizontalLines = EditorGUILayout.Toggle(SettingsLocalization.Content("Horizontal Lines"), settings.horizontalLines);
+                        }
                         settings.alternateRows = EditorGUILayout.Toggle(SettingsLocalization.Content("Alternating Tree Row Backgrounds"), settings.alternateRows);
                     }
                     if (EditorGUI.EndChangeCheck())

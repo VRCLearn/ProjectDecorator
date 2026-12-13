@@ -7,6 +7,8 @@ using Object = UnityEngine.Object;
 
 namespace VRCLearn.ProjectDecorator.Editor
 {
+    internal enum TreeLineStyle { Solid, Dash, Dotted }
+
     [Serializable]
     internal sealed class FolderDecoration
     {
@@ -26,6 +28,10 @@ namespace VRCLearn.ProjectDecorator.Editor
         [SerializeField] internal bool automaticIcons;
         [SerializeField] internal bool contentHints;
         [SerializeField] internal bool treeLines;
+        [SerializeField] internal Color treeLineColor = Color.grey;
+        [SerializeField] internal TreeLineStyle branchStyle = TreeLineStyle.Solid;
+        [SerializeField] internal TreeLineStyle ancestorStyle = TreeLineStyle.Dash;
+        [SerializeField] internal bool horizontalLines = true;
         [SerializeField] internal bool twoLineNames;
         [SerializeField] internal bool folderShortcuts;
         [SerializeField] private List<FolderDecoration> decorations = new List<FolderDecoration>();
@@ -75,6 +81,10 @@ namespace VRCLearn.ProjectDecorator.Editor
             automaticIcons = false;
             contentHints = false;
             treeLines = false;
+            treeLineColor = Color.grey;
+            branchStyle = TreeLineStyle.Solid;
+            ancestorStyle = TreeLineStyle.Dash;
+            horizontalLines = true;
             twoLineNames = false;
             folderShortcuts = false;
             Persist();
