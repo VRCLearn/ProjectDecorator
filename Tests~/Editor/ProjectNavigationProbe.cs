@@ -281,6 +281,12 @@ public static class ProjectNavigationProbe
         var contents = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderContents, VRCLearn.ProjectDecorator.Editor", true);
         var types = (GUIContent[])contents.GetMethod("Get", Any).Invoke(null, new object[] {sampleGuid});
         Check(types.Length == 2 && types[0].tooltip == "Material × 2", "Direct types ranked by count");
+        contents.GetMethod("Invalidate", Any).Invoke(null, null);
+        contents.GetMethod("Get", Any).Invoke(null, new object[] {sampleGuid});
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        yield return 1f;
+        types = (GUIContent[])contents.GetMethod("Get", Any).Invoke(null, new object[] {sampleGuid});
+        Check(types.Length == 2 && types[0].tooltip == "Material × 2", "Type hints survive an asset refresh");
         var folderIcon = decorator.GetMethod("FolderIcon", Any);
         Check((Texture)folderIcon.Invoke(null, new object[] {sampleGuid, null, null}) == types[0].image, "Most common type supplies automatic icon");
         Change("SetIcon", sampleGuid, "builtin:AnimationClip Icon");

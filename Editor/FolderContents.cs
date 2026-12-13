@@ -5,15 +5,14 @@ using UnityEngine;
 
 namespace VRCLearn.ProjectDecorator.Editor
 {
-    // Only folders requested by visible items are queued. A single iterator can
-    // span updates, so a large import folder never needs a full scan in OnGUI.
+    // Only visible folders are queued. Resolve asset types in batches outside OnGUI.
     internal static class FolderContents
     {
         private const double UpdateBudget = 0.0015;
         private static readonly Dictionary<string, GUIContent[]> Cache = new Dictionary<string, GUIContent[]>();
         private static readonly Queue<string> Pending = new Queue<string>();
         private static readonly Dictionary<Type, int> Counts = new Dictionary<Type, int>();
-        private static HierarchyProperty iterator;
+        private static readonly Queue<string> Remaining = new Queue<string>();
 
         internal static void Invalidate()
         {
@@ -21,7 +20,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             Cache.Clear();
             Pending.Clear();
             Counts.Clear();
-            iterator = null;
+            Remaining.Clear();
         }
 
         internal static GUIContent[] Get(string guid)
@@ -46,7 +45,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             double stop = EditorApplication.timeSinceStartup + UpdateBudget;
             while (Pending.Count > 0 && EditorApplication.timeSinceStartup < stop)
             {
-                if (iterator == null)
+                if (Remaining.Count == 0)
                 {
                     string path = AssetDatabase.GUIDToAssetPath(Pending.Peek());
                     if (!AssetDatabase.IsValidFolder(path))
@@ -54,20 +53,27 @@ namespace VRCLearn.ProjectDecorator.Editor
                         Pending.Dequeue();
                         continue;
                     }
-                    iterator = new HierarchyProperty(path, false);
+                    // A refresh invalidates HierarchyProperty even when projectChanged
+                    // has not fired. Only GUIDs may survive into the next update.
+                    var iterator = new HierarchyProperty(path, false);
+                    while (iterator.Next(Array.Empty<int>()))
+                    {
+                        if (!iterator.isFolder && iterator.isMainRepresentation)
+                            Remaining.Enqueue(iterator.guid);
+                    }
                 }
 
-                // No expanded children: skip nested folders and sub-assets.
-                if (iterator.Next(Array.Empty<int>()))
+                if (Remaining.Count > 0)
                 {
-                    if (iterator.isFolder || !iterator.isMainRepresentation)
+                    string assetPath = AssetDatabase.GUIDToAssetPath(Remaining.Dequeue());
+                    Type type = string.IsNullOrEmpty(assetPath) ? null : AssetDatabase.GetMainAssetTypeAtPath(assetPath);
+                    if (type != null)
+                    {
+                        Counts.TryGetValue(type, out int count);
+                        Counts[type] = count + 1;
+                    }
+                    if (Remaining.Count > 0)
                         continue;
-                    Type type = AssetDatabase.GetMainAssetTypeAtPath(AssetDatabase.GUIDToAssetPath(iterator.guid));
-                    if (type == null)
-                        continue;
-                    Counts.TryGetValue(type, out int count);
-                    Counts[type] = count + 1;
-                    continue;
                 }
 
                 string guid = Pending.Dequeue();
@@ -89,7 +95,6 @@ namespace VRCLearn.ProjectDecorator.Editor
                     repaint = true;
                 }
                 Counts.Clear();
-                iterator = null;
             }
 
             if (Pending.Count == 0)
