@@ -6,7 +6,7 @@
 - Use the new General and Visual tabs to control navigation, folder decorations and tree guides. The page adapts to narrow Preferences windows.
 - Follow deep folder trees with solid branches, dashed ancestor lines and pixel-aligned strokes. Set independent line styles, adjust opacity or hide horizontal connectors. Branches stop at their last child and leave the foldout clear.
 - Keep Unity's active and inactive selections visible under alternating backgrounds.
-- The settings panel and styles have been replaced. The current implementation is available under **MIT OR Apache-2.0**. Earlier releases retain their own terms.
+- The new settings panel and styles are available under the package's **MIT OR Apache-2.0** license choice.
 
 ## [0.2.0] - 2026-12-13
 
@@ -32,12 +32,11 @@ The Project toolbar replaces the separate ProjectDecorator Favorites window and 
 
 - Alt-click folder palettes in the Project tree, content list and thumbnails.
 - Native folder icon colors, corner badges, tree row colors and inherited tree regions.
-- HierarchyDecorator-style selection blending and optional alternating tree row backgrounds.
+- Selection highlighting and optional alternating tree row backgrounds.
 - Personal asset and folder favorites with search, drag and drop, ordering and scene-opening save prompts.
 - General and Visual preferences with automatic language selection and five supported languages.
 - Independent Editor-only installation through UPM, VPM or UnityPackage, with personal UserSettings storage.
 - Official-template VPM installation website, verified package index and automated release workflows.
-- MIT or Apache-2.0 license choice, retaining MIT notices for original settings style and header/tab-layout portions.
 
 [0.2.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.2.0
 [0.1.1]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.1
