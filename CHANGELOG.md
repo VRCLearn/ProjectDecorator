@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Show folder bookmarks and independent back/forward history in the Project toolbar. Drag to add or reorder folders and search all bookmarks from the overflow menu.
+- Replace the separate Favorites window and row stars. Individual files cannot be bookmarked. The new bookmark list starts empty. Existing personal folder decorations are unaffected.
+- Add opt-in content badges, type indicators, two-line thumbnail names, hierarchy lines and folder expansion shortcuts.
+
 ## [0.1.1] - 2026-12-04
 
 ### Fixed

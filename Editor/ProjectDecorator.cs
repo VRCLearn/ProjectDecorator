@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.IMGUI.Controls;
 using UnityEngine;
 
 namespace VRCLearn.ProjectDecorator.Editor
@@ -11,7 +12,7 @@ namespace VRCLearn.ProjectDecorator.Editor
     internal static class ProjectDecorator
     {
         private const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
-        private static readonly Type BrowserType = typeof(EditorWindow).Assembly.GetType("UnityEditor.ProjectBrowser");
+        internal static readonly Type BrowserType = typeof(EditorWindow).Assembly.GetType("UnityEditor.ProjectBrowser");
         private static readonly Type TreeGUIType = typeof(EditorWindow).Assembly.GetType("UnityEditor.AssetsTreeViewGUI");
         private static readonly Type ListAreaType = typeof(EditorWindow).Assembly.GetType("UnityEditor.ObjectListArea");
         private static readonly PropertyInfo CurrentView = typeof(EditorWindow).Assembly.GetType("UnityEditor.GUIView")?.GetProperty("current", Any);
@@ -29,6 +30,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             internal string path;
             internal bool folder;
             internal int instanceId;
+            internal ProjectGridLabel gridLabel;
         }
 
         private sealed class BrowserContext
@@ -36,8 +38,6 @@ namespace VRCLearn.ProjectDecorator.Editor
             internal EditorWindow browser;
             internal object tree;
             internal object list;
-            internal bool treeArea;
-            internal bool listMode;
         }
 
         static ProjectDecorator()
@@ -84,6 +84,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void Invalidate()
         {
+            FolderContents.Invalidate();
             Assets.Clear();
             PathGuids.Clear();
             Icons.Clear();
@@ -184,53 +185,18 @@ namespace VRCLearn.ProjectDecorator.Editor
             return window != null && BrowserType.IsInstanceOfType(window) ? window : null;
         }
 
-        private static BrowserContext Context(Rect row, bool? nativeTree = null, bool? nativeListMode = null, EditorWindow browser = null)
+        private static BrowserContext Context()
         {
-            browser = browser ?? CurrentBrowser();
+            EditorWindow browser = CurrentBrowser();
             if (browser == null)
                 return null;
             bool twoColumns = Convert.ToInt32(Read(browser, "m_ViewMode")) == 1;
-            object list = Read(browser, "m_ListArea");
-            bool tree;
-            if (nativeTree.HasValue)
-                tree = nativeTree.Value;
-            else if (twoColumns)
-            {
-                Rect treeRect = (Rect)Read(browser, "m_TreeViewRect");
-                Vector2 point = GUIUtility.GUIToScreenPoint(row.center) - browser.position.position;
-                tree = treeRect.Contains(point);
-            }
-            else
-                tree = !(bool)Call(Read(browser, "m_SearchFilter"), "IsSearching");
             return new BrowserContext
             {
                 browser = browser,
                 tree = Read(browser, twoColumns ? "m_FolderTree" : "m_AssetTree"),
-                list = list,
-                treeArea = tree,
-                listMode = nativeListMode ?? (tree || list == null || (bool)Call(list, "IsListMode"))
+                list = Read(browser, "m_ListArea")
             };
-        }
-
-        internal static Rect GetIconRect(Rect row)
-        {
-            BrowserContext context = Context(row);
-            if (context == null || context.treeArea || context.listMode)
-                return new Rect(row.x, row.y, Mathf.Min(16f, row.width), row.height);
-            float height = GUI.skin.FindStyle("ProjectBrowserGridLabel")?.fixedHeight ?? 14f;
-            return new Rect(row.x, row.y, row.width, Mathf.Max(0f, row.height - height));
-        }
-
-        private static Rect FavoriteStarRect(Rect row, bool listMode) => listMode
-            ? new Rect(row.xMax - 18f, row.y, 18f, row.height)
-            : new Rect(row.xMax - 18f, row.y, 18f, 18f);
-
-        internal static bool IsFavoriteStar(Rect row, Vector2 pointer)
-        {
-            if (!ProjectDecoratorSettings.instance.showFavoriteStars)
-                return false;
-            BrowserContext context = Context(row);
-            return context != null && FavoriteStarRect(row, context.listMode).Contains(pointer);
         }
 
         internal static void DrawItem(int instanceId, Rect rect)
@@ -242,53 +208,50 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (browser == null)
                 return;
             ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
-            if (settings.showFavoriteStars)
-            {
-                // ProjectBrowser does not request hover events by default. Repaint
-                // even over empty space so the previous row's star is cleared.
-                if (!browser.wantsMouseMove)
-                    browser.wantsMouseMove = true;
-                if (!browser.wantsMouseEnterLeaveWindow)
-                    browser.wantsMouseEnterLeaveWindow = true;
-                if (evt.rawType == EventType.MouseMove || evt.rawType == EventType.MouseEnterWindow || evt.rawType == EventType.MouseLeaveWindow)
-                    browser.Repaint();
-            }
-            if (!TryGetItemGuid(instanceId, out string guid))
+            if (evt.type == EventType.KeyDown)
+                ProjectTreeShortcuts.Handle(browser);
+            bool grid = settings.twoLineNames && evt.type == EventType.Repaint &&
+                rect.height > EditorGUIUtility.singleLineHeight + 4;
+            if ((!settings.decorationsEnabled && !grid) || (EditorGUIUtility.editingTextField && Selection.Contains(instanceId)) ||
+                !TryGetItemGuid(instanceId, out string guid))
                 return;
-            BrowserContext context = Context(rect, browser: browser);
             AssetInfo asset = GetAsset(guid);
-            if (asset == null || string.IsNullOrEmpty(asset.path) || (Selection.Contains(instanceId) && EditorGUIUtility.editingTextField))
-                return;
-            if (settings.decorationsEnabled && asset.folder)
-                FolderDecorationPopup.HandleRowInput(rect, guid);
-            // Decoration painting happens in the precise native icon hooks, never
-            // after this callback has already received a rendered label.
-            if (settings.showFavoriteStars)
+            if (grid)
             {
-                Rect star = FavoriteStarRect(rect, context.listMode);
-                bool favorite = settings.IsFavorite(guid);
-                bool hovered = rect.Contains(evt.mousePosition) &&
-                    (evt.type != EventType.Repaint || EditorWindow.mouseOverWindow == browser);
-                if (favorite || hovered)
+                object list = Read(browser, "m_ListArea");
+                if (!(bool)Call(Read(list, "m_LocalAssets"), "IsRenaming", instanceId))
                 {
-                    if (GUI.Button(star, SettingsLocalization.Content(string.Empty, favorite ? "Remove Favorite" : "Add Favorite"), GUIStyle.none))
-                        settings.ToggleFavorite(guid);
-                    Color tint = EditorStyles.label.normal.textColor;
-                    if (!favorite)
-                        tint.a *= 0.5f;
-                    FolderDecorationPopup.DrawArtwork(star, FolderDecorationPopup.StarArtwork, 10f, tint);
+                    float width = rect.width + 8;
+                    if (asset.gridLabel == null || !asset.gridLabel.Matches(width))
+                        asset.gridLabel = new ProjectGridLabel(asset.path, asset.folder, width);
+                    asset.gridLabel.Draw(rect, Selection.Contains(instanceId), (bool)Call(list, "HasFocus"));
                 }
             }
+            if (settings.decorationsEnabled && asset.folder)
+                FolderDecorationPopup.HandleRowInput(rect, guid);
+        }
+
+        internal static Texture FolderIcon(string guid, FolderDecoration decoration, FolderDecorationPopup.RowPreview preview)
+        {
+            if (preview.HasIcon)
+                return preview.Icon;
+            if (!string.IsNullOrEmpty(decoration?.icon))
+                return ResolveIcon(decoration.icon);
+            if (!ProjectDecoratorSettings.instance.automaticIcons)
+                return null;
+            GUIContent[] contents = FolderContents.Get(guid);
+            return contents.Length == 0 ? null : contents[0].image;
         }
 
         private static void DrawNativeTreeIcon(Rect iconRect, string guid)
         {
             if (Event.current.type != EventType.Repaint)
                 return;
-            BrowserContext context = Context(iconRect, true);
+            BrowserContext context = Context();
             ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
             AssetInfo asset = GetAsset(guid);
-            if (context == null || asset == null || context.tree == null || (!settings.decorationsEnabled && !settings.alternateRows))
+            if (context == null || asset == null || context.tree == null ||
+                (!settings.decorationsEnabled && !settings.alternateRows && !settings.treeLines && !settings.contentHints))
                 return;
             object item = Call(context.tree, "FindItem", asset.instanceId);
             object gui = Read(context.tree, "gui");
@@ -340,11 +303,50 @@ namespace VRCLearn.ProjectDecorator.Editor
                 if (nativeIcon != null)
                     GUI.DrawTexture(iconRect, nativeIcon, ScaleMode.ScaleToFit);
             }
+            if (settings.treeLines)
+                DrawTreeLines(iconRect, (TreeViewItem)item, gui);
+            if (settings.contentHints && asset.folder)
+                DrawContents(iconRect, (TreeViewItem)item, TreeViewport(context).xMax, guid);
             if (settings.decorationsEnabled && asset.folder)
             {
                 FolderDecoration decoration = settings.GetDecoration(guid);
                 FolderDecorationPopup.RowPreview preview = FolderDecorationPopup.GetRowPreview(guid);
-                DrawFolderBadge(iconRect, preview.HasIcon ? preview.Icon : ResolveIcon(decoration?.icon));
+                DrawFolderBadge(iconRect, FolderIcon(guid, decoration, preview));
+            }
+        }
+
+        private static void DrawTreeLines(Rect icon, TreeViewItem item, object gui)
+        {
+            Color color = EditorGUIUtility.isProSkin ? new Color(1, 1, 1, 0.17f) : new Color(0, 0, 0, 0.22f);
+            float foldout = icon.x - icon.width / 2;
+            float indent = (float)Call(gui, "GetContentIndent", item);
+            for (TreeViewItem child = item; child.parent != null && child.parent.depth >= 0; child = child.parent)
+            {
+                TreeViewItem parent = child.parent;
+                var children = parent.children;
+                bool last = children != null && children.Count > 0 && children[children.Count - 1] == child;
+                if (child != item && last)
+                    continue;
+                float x = foldout - indent + (float)Call(gui, "GetContentIndent", parent);
+                if (x < 0)
+                    break;
+                EditorGUI.DrawRect(new Rect(x, icon.y, 1, last ? icon.height / 2 : icon.height), color);
+                if (child == item)
+                    EditorGUI.DrawRect(new Rect(x, icon.center.y, Mathf.Max(0, (item.hasChildren ? foldout - 6 : icon.x - 2) - x), 1), color);
+            }
+        }
+
+        private static void DrawContents(Rect icon, TreeViewItem item, float right, string guid)
+        {
+            GUIContent[] icons = FolderContents.Get(guid);
+            if (icons.Length == 0)
+                return;
+            float left = icon.xMax + EditorStyles.label.CalcSize(new GUIContent(item.displayName)).x + 8;
+            int count = Mathf.Min(icons.Length, Mathf.FloorToInt((right - left - 4) / 16));
+            for (int i = 0; i < count; i++)
+            {
+                Rect rect = new Rect(right - 4 - (count - i) * 16, icon.center.y - 7, 14, 14);
+                GUI.Label(rect, icons[i], GUIStyle.none);
             }
         }
 
@@ -408,14 +410,14 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             if (Event.current.type != EventType.Repaint || !ProjectDecoratorSettings.instance.decorationsEnabled)
                 return;
-            BrowserContext context = Context(frame, false, isListMode);
+            BrowserContext context = Context();
             AssetInfo asset = GetAsset(guid);
             if (context == null || asset == null || !asset.folder)
                 return;
             FolderDecoration decoration = ProjectDecoratorSettings.instance.GetDecoration(guid);
             FolderDecorationPopup.RowPreview preview = FolderDecorationPopup.GetRowPreview(guid);
             Color? color = preview.HasColor ? preview.Color : decoration != null && decoration.hasColor ? decoration.color : (Color?)null;
-            Texture badge = preview.HasIcon ? preview.Icon : ResolveIcon(decoration?.icon);
+            Texture badge = FolderIcon(guid, decoration, preview);
             Rect icon = frame;
             if (isListMode)
             {
@@ -482,7 +484,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             return false;
         }
 
-        private static object Read(object owner, string name)
+        internal static object Read(object owner, string name)
         {
             if (owner == null)
                 return null;
@@ -499,7 +501,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             return (member as FieldInfo)?.GetValue(owner);
         }
 
-        private static object Call(object owner, string name, params object[] args)
+        internal static object Call(object owner, string name, params object[] args)
         {
             if (owner == null)
                 throw new ArgumentNullException(nameof(owner));

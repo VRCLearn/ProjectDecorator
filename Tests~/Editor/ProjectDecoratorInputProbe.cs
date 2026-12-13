@@ -35,7 +35,6 @@ public static class ProjectInputProbe
         public bool passed, popupOpened;
         public bool nativeChildSelected;
         public bool canceledSafely, recoveryOpened;
-        public bool favoriteBefore, favoriteAfter, favoriteToggled;
         public int[] beforeSelection, afterSelection;
         public string failure;
     }
@@ -82,7 +81,6 @@ public static class ProjectInputProbe
             settingsType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings, VRCLearn.ProjectDecorator.Editor", true);
             settings = (Object)settingsType.GetProperty("instance", Any).GetValue(null); settingsJson = EditorJsonUtility.ToJson(settings);
             settingsType.GetField("decorationsEnabled", Any).SetValue(settings, true);
-            settingsType.GetField("showFavoriteStars", Any).SetValue(settings, true);
             if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets", "__ProjectInputProbe");
             if (!AssetDatabase.IsValidFolder(Child)) AssetDatabase.CreateFolder(Root, "Child");
             File.WriteAllText(FilePath, "Native ProjectBrowser input fixture"); AssetDatabase.ImportAsset(FilePath);
@@ -90,7 +88,7 @@ public static class ProjectInputProbe
             inspector = (EditorWindow)ScriptableObject.CreateInstance(typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow", true));
             inspector.ShowUtility(); inspector.position = new Rect(30, 520, 380, 300);
             foreach (string context in new[] {"list", "grid", "tree"})
-                foreach (string action in mode == "baseline" ? new[] {"alt"} : new[] {"alt", "alt-selected", "click", "double", "alt-file", "alt-blank", "alt-star", "cancel-blank", "cancel-pane"})
+                foreach (string action in mode == "baseline" ? new[] {"alt"} : new[] {"alt", "alt-selected", "click", "double", "alt-file", "alt-blank", "alt-edge", "cancel-blank", "cancel-pane"})
                     if (context != "tree" || action != "alt-file") Tests.Add(new Test {name = context + "/" + action, context = context, action = action, grid = context == "grid" ? 64 : 16});
             // This observer records the event after Unity native handling but before
             // the existing product projectWindowItemInstanceOnGUI delegate.
@@ -183,10 +181,9 @@ public static class ProjectInputProbe
                 Row row;
                 if (!Rows.TryGetValue(test.context + "|" + path, out row)) throw new InvalidOperationException("Missing real native callback: " + test.name + " " + path);
                 current = new Result {name = test.name, expectedGuid = AssetDatabase.AssetPathToGUID(Child), beforeFolder = Folder(), beforeSelection = Selection.instanceIDs};
-                current.favoriteBefore = (bool)settingsType.GetMethod("IsFavorite", Any).Invoke(settings, new object[] {current.expectedGuid});
                 Vector2 point = row.rect.center;
                 if (test.context != "grid") point.x = row.rect.x + 26;
-                if (test.action == "alt-star") point = new Vector2(row.rect.xMax - 9, row.rect.y + 8);
+                if (test.action == "alt-edge") point = new Vector2(row.rect.xMax - 9, row.rect.y + 8);
                 if (test.action == "alt-blank") point = new Vector2(test.context == "tree" ? 200 : 900, 650);
                 bool alt = test.action.StartsWith("alt", StringComparison.Ordinal) || test.action.StartsWith("cancel", StringComparison.Ordinal);
                 recoveryPoint = point;
@@ -203,8 +200,6 @@ public static class ProjectInputProbe
             }
             Test item = Tests[index];
             current.actualGuid = ActiveGuid(); current.popupOpened = !string.IsNullOrEmpty(current.actualGuid); current.afterFolder = Folder(); current.afterSelection = Selection.instanceIDs;
-            current.favoriteAfter = (bool)settingsType.GetMethod("IsFavorite", Any).Invoke(settings, new object[] {current.expectedGuid});
-            current.favoriteToggled = current.favoriteBefore != current.favoriteAfter;
             object selectionOwner = browserType.GetField(item.context == "tree" ? "m_FolderTree" : "m_ListArea", Any).GetValue(browser);
             var nativeSelection = ((IEnumerable)selectionOwner.GetType().GetMethod("GetSelection", Any).Invoke(selectionOwner, null)).Cast<int>();
             current.nativeChildSelected = nativeSelection.Contains(AssetDatabase.LoadMainAssetAtPath(Child).GetInstanceID());
@@ -221,10 +216,9 @@ public static class ProjectInputProbe
                 current.recoveryOpened = current.popupOpened && current.actualGuid == current.expectedGuid && sameSelection && current.afterFolder == current.beforeFolder;
                 current.passed = current.canceledSafely && current.recoveryOpened;
             }
-            else if (item.action == "alt" || item.action == "alt-selected") current.passed = current.popupOpened && current.actualGuid == current.expectedGuid && sameSelection && current.afterFolder == current.beforeFolder;
+            else if (item.action == "alt" || item.action == "alt-selected" || item.action == "alt-edge") current.passed = current.popupOpened && current.actualGuid == current.expectedGuid && sameSelection && current.afterFolder == current.beforeFolder;
             else if (item.action == "double") current.passed = !current.popupOpened && current.afterFolder == Child;
             else if (item.action == "click") current.passed = !current.popupOpened && current.nativeChildSelected;
-            else if (item.action == "alt-star") current.passed = !current.popupOpened && current.favoriteToggled;
             else current.passed = !current.popupOpened;
             if (!current.passed) current.failure = "Observed popup/target/selection/navigation violates native integration expectation; see event traces.";
             Results.Add(current); ClosePalette(); index++;

@@ -53,17 +53,25 @@ namespace VRCLearn.ProjectDecorator.Editor
                     EditorGUI.BeginChangeCheck();
                     if (selectedTabIndex == 0)
                     {
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Favorites"), ProjectDecoratorStyle.BoxHeader);
-                        settings.showFavoriteStars = EditorGUILayout.Toggle(SettingsLocalization.Content("Favorite Stars"), settings.showFavoriteStars);
-                        if (GUILayout.Button(SettingsLocalization.Text("Open Favorites"), EditorStyles.miniButton))
-                            ProjectFavoritesWindow.OpenWindow();
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Folder Bookmarks"), ProjectDecoratorStyle.BoxHeader);
+                        settings.navigationEnabled = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Navigation Bar"), settings.navigationEnabled);
+                        EditorGUILayout.HelpBox(SettingsLocalization.Text("Drag folders to the Project toolbar to bookmark them. Drag bookmarks to reorder."), MessageType.None);
+                        EditorGUILayout.Space(9f);
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Folder Shortcuts"), ProjectDecoratorStyle.BoxHeader);
+                        settings.folderShortcuts = EditorGUILayout.Toggle(SettingsLocalization.Content("Enable Folder Shortcuts"), settings.folderShortcuts);
+                        EditorGUILayout.HelpBox(SettingsLocalization.Text("E expands or collapses the selected folder. Shift+E isolates it. Ctrl/Cmd+Shift+E collapses all folders."), MessageType.None);
                     }
                     else
                     {
                         EditorGUILayout.LabelField(SettingsLocalization.Text("Folder Decorations"), ProjectDecoratorStyle.BoxHeader);
                         settings.decorationsEnabled = EditorGUILayout.Toggle(SettingsLocalization.Content("Enable Folder Decorations"), settings.decorationsEnabled);
+                        using (new EditorGUI.DisabledScope(!settings.decorationsEnabled))
+                            settings.automaticIcons = EditorGUILayout.Toggle(SettingsLocalization.Content("Automatic Folder Icons"), settings.automaticIcons);
+                        settings.contentHints = EditorGUILayout.Toggle(SettingsLocalization.Content("Show Content Types"), settings.contentHints);
+                        settings.twoLineNames = EditorGUILayout.Toggle(SettingsLocalization.Content("Two-Line Grid Names"), settings.twoLineNames);
                         EditorGUILayout.Space(9f);
-                        EditorGUILayout.LabelField(SettingsLocalization.Text("Background"), ProjectDecoratorStyle.BoxHeader);
+                        EditorGUILayout.LabelField(SettingsLocalization.Text("Project Tree"), ProjectDecoratorStyle.BoxHeader);
+                        settings.treeLines = EditorGUILayout.Toggle(SettingsLocalization.Content("Hierarchy Lines"), settings.treeLines);
                         settings.alternateRows = EditorGUILayout.Toggle(SettingsLocalization.Content("Alternating Tree Row Backgrounds"), settings.alternateRows);
                     }
                     if (EditorGUI.EndChangeCheck())

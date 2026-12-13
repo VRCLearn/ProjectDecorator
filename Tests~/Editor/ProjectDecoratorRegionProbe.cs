@@ -166,7 +166,6 @@ public static class ProjectRegionProbe
     private static void SetEnabled(bool enabled)
     {
         settingsType.GetField("decorationsEnabled", Any).SetValue(settings, enabled);
-        settingsType.GetField("showFavoriteStars", Any).SetValue(settings, false);
         settingsType.GetField("alternateRows", Any).SetValue(settings, false);
         settingsType.GetMethod("Persist", Any).Invoke(settings, null);
     }

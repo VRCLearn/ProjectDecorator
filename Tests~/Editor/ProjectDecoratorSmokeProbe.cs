@@ -28,22 +28,23 @@ namespace ProjectDecoratorValidation
             inputChecksRun = false;
             try
             {
-                settingsType.GetField("favorites", InstanceFlags).SetValue(settings, new List<string>());
+                settingsType.GetField("folderBookmarks", InstanceFlags).SetValue(settings, new List<string>());
                 settingsType.GetField("decorations", InstanceFlags).SetValue(settings, Activator.CreateInstance(settingsType.GetField("decorations", InstanceFlags).FieldType));
                 settingsType.GetField("lookup", InstanceFlags).SetValue(settings, null);
                 string folderGuid = AssetDatabase.CreateFolder("Assets", folderName);
-                var texture = new Texture2D(2, 2) { name = "Favorite Asset" };
-                AssetDatabase.CreateAsset(texture, folderPath + "/Favorite.asset");
-                string assetGuid = AssetDatabase.AssetPathToGUID(folderPath + "/Favorite.asset");
-                Require((bool)Call("AddFavorite", folderGuid), "Folder can be favorited");
-                Require((bool)Call("AddFavorite", assetGuid), "Main asset can be favorited");
-                Require(!(bool)Call("AddFavorite", assetGuid), "Duplicate favorite rejected");
-                Require(!(bool)Call("AddFavorite", string.Empty), "Empty favorite rejected");
-                Require(!(bool)Call("AddFavorite", Guid.NewGuid().ToString("N")), "Unknown favorite rejected");
-                Call("MoveFavorite", assetGuid, -1);
-                Require(Favorites()[0] == assetGuid && Favorites()[1] == folderGuid, "Favorite ordering persists");
-                Call("MoveFavorite", assetGuid, -1);
-                Require(Favorites()[0] == assetGuid, "Ordering boundary is safe");
+                var texture = new Texture2D(2, 2) { name = "Test Texture" };
+                AssetDatabase.CreateAsset(texture, folderPath + "/Texture.asset");
+                string assetGuid = AssetDatabase.AssetPathToGUID(folderPath + "/Texture.asset");
+                string childGuid = AssetDatabase.CreateFolder(folderPath, "Child");
+                Require((bool)Call("InsertBookmarks", new[] {folderGuid, childGuid, folderGuid}, 0), "Folders can be bookmarked");
+                Require(Bookmarks().Count == 2 && Bookmarks()[0] == folderGuid, "Batch preserves order and rejects duplicates");
+                Require(!(bool)Call("InsertBookmarks", new[] {assetGuid, string.Empty, Guid.NewGuid().ToString("N"), folderGuid}, 0), "Files, invalid GUIDs and duplicates rejected");
+                Call("MoveBookmark", childGuid, 0);
+                Require(Bookmarks()[0] == childGuid && Bookmarks()[1] == folderGuid, "Reorder to start");
+                Call("MoveBookmark", childGuid, -1);
+                Require(Bookmarks()[0] == childGuid, "Ordering boundary is safe");
+                Call("MoveBookmark", childGuid, 2);
+                Require(Bookmarks()[1] == childGuid, "Reorder to end");
                 Call("SetColor", folderGuid, (Color?)Color.cyan);
                 Call("SetIcon", folderGuid, "builtin:Favorite");
                 Call("SetColor", folderGuid, null);
@@ -60,12 +61,15 @@ namespace ProjectDecoratorValidation
                 CheckRegionUndo(folderGuid);
                 CheckFolderInput(folderGuid);
                 Require(File.Exists("UserSettings/ProjectDecorator.asset"), "Settings file created");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset").Contains(assetGuid), "Favorite GUID serialized to personal settings");
-                string movedPath = folderPath + "/Moved.asset";
-                Require(string.IsNullOrEmpty(AssetDatabase.MoveAsset(folderPath + "/Favorite.asset", movedPath)), "Fixture rename succeeds");
-                Require(AssetDatabase.GUIDToAssetPath(assetGuid) == movedPath && (bool)Call("IsFavorite", assetGuid), "Favorite follows asset rename");
+                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset").Contains(childGuid), "Folder GUID serialized to personal settings");
+                string movedPath = folderPath + "/Moved";
+                Require(string.IsNullOrEmpty(AssetDatabase.MoveAsset(folderPath + "/Child", movedPath)), "Fixture rename succeeds");
+                Require(AssetDatabase.GUIDToAssetPath(childGuid) == movedPath && Bookmarks()[1] == childGuid, "Bookmark follows folder rename");
                 object[] arguments = { texture, null };
-                Require((bool)settingsType.GetMethod("TryGetAssetGuid", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments) && (string)arguments[1] == assetGuid, "Drag accepts main asset GUID");
+                var resolveFolder = settingsType.GetMethod("TryGetFolderGuid", BindingFlags.Static | BindingFlags.NonPublic);
+                Require(!(bool)resolveFolder.Invoke(null, arguments), "Drag rejects individual files");
+                arguments = new object[] { AssetDatabase.LoadMainAssetAtPath(movedPath), null };
+                Require((bool)resolveFolder.Invoke(null, arguments) && (string)arguments[1] == childGuid, "Drag accepts folder");
                 Type decoratorType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecorator, VRCLearn.ProjectDecorator.Editor", true);
                 MethodInfo resolveItem = decoratorType.GetMethod("TryGetItemGuid", BindingFlags.Static | BindingFlags.NonPublic);
                 arguments = new object[] { texture.GetInstanceID(), null };
@@ -75,22 +79,22 @@ namespace ProjectDecoratorValidation
                 Require((bool)resolveItem.Invoke(null, arguments) && (string)arguments[1] == folderGuid, "Project callback accepts actual folder instance");
                 sceneObject = new GameObject("Unsupported scene object");
                 arguments = new object[] { sceneObject, null };
-                Require(!(bool)settingsType.GetMethod("TryGetAssetGuid", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments), "Drag rejects scene object");
+                Require(!(bool)settingsType.GetMethod("TryGetFolderGuid", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments), "Drag rejects scene object");
                 var embedded = new Texture2D(1, 1) { name = "Embedded" };
                 AssetDatabase.AddObjectToAsset(embedded, texture);
                 AssetDatabase.SaveAssets();
                 arguments = new object[] { embedded, null };
-                Require(!(bool)settingsType.GetMethod("TryGetAssetGuid", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments), "Drag rejects embedded subasset");
+                Require(!(bool)settingsType.GetMethod("TryGetFolderGuid", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, arguments), "Drag rejects embedded subasset");
                 arguments = new object[] { embedded.GetInstanceID(), null };
                 Require(!(bool)resolveItem.Invoke(null, arguments), "Project callback rejects subasset instance sharing parent GUID");
-                int favoriteCount = Favorites().Count;
+                int bookmarkCount = Bookmarks().Count;
                 decoratorType.GetMethod("DrawItem", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null,
                     new object[] { embedded.GetInstanceID(), new Rect(0f, 0f, 200f, 16f) });
-                Require(Favorites().Count == favoriteCount, "Subasset row returns before GUI or favorite handling");
+                Require(Bookmarks().Count == bookmarkCount, "Subasset row returns before GUI handling");
                 AssetDatabase.DeleteAsset(movedPath);
-                Require((bool)Call("IsFavorite", assetGuid), "Missing favorites remain removable");
-                Call("RemoveFavorite", assetGuid);
-                Require(!(bool)Call("IsFavorite", assetGuid), "Missing favorite removed");
+                Require(Bookmarks()[1] == childGuid, "Missing folder remains removable");
+                Call("RemoveBookmark", childGuid);
+                Require(Bookmarks().Count == 1 && Bookmarks()[0] == folderGuid, "Missing bookmark removed");
                 Directory.CreateDirectory("Logs");
                 File.WriteAllText("Logs/ProjectDecoratorSmokeProbe.json", "{\"passed\":true,\"checks\":" + checks + ",\"inputChecksRun\":" + (inputChecksRun ? "true" : "false") + "}");
                 Debug.Log("ProjectDecorator smoke probe passed: " + checks + " checks.");
@@ -141,7 +145,7 @@ namespace ProjectDecoratorValidation
                 Undo.PerformRedo();
                 Require(EditorJsonUtility.ToJson(settings) == colorJson && HasColor(folderGuid, color), "Redo color independently restores color-only state");
                 Undo.PerformRedo();
-                Require(EditorJsonUtility.ToJson(settings) == bothJson, "Redo both preserves favorites and other settings");
+                Require(EditorJsonUtility.ToJson(settings) == bothJson, "Redo both preserves bookmarks and other settings");
 
                 PaletteCall(palette, "ApplyColor", folderGuid, null);
                 Require(!HasColor(folderGuid, color) && IconKey(folderGuid) == textureGuid, "User color reset retains selected icon");
@@ -268,7 +272,7 @@ namespace ProjectDecoratorValidation
             palette.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
 
         private static object Call(string method, params object[] args) => settingsType.GetMethod(method, InstanceFlags).Invoke(settings, args);
-        private static IReadOnlyList<string> Favorites() => (IReadOnlyList<string>)settingsType.GetProperty("Favorites", InstanceFlags).GetValue(settings);
+        private static IReadOnlyList<string> Bookmarks() => (IReadOnlyList<string>)settingsType.GetProperty("FolderBookmarks", InstanceFlags).GetValue(settings);
         private static void Require(bool condition, string message)
         {
             if (!condition)

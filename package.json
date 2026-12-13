@@ -3,12 +3,12 @@
     "displayName": "ProjectDecorator",
     "version": "0.1.1",
     "unity": "2022.3",
-    "description": "Lightweight folder decorations and asset favorites for the Unity Project window.",
+    "description": "Folder decorations, folder bookmarks and navigation history for the Unity Project window.",
     "keywords": [
         "editor",
         "project",
         "folders",
-        "favorites"
+        "bookmarks"
     ],
     "license": "MIT OR Apache-2.0",
     "author": {

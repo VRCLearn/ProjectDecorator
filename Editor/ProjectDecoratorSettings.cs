@@ -21,10 +21,15 @@ namespace VRCLearn.ProjectDecorator.Editor
     internal sealed class ProjectDecoratorSettings : ScriptableSingleton<ProjectDecoratorSettings>
     {
         [SerializeField] internal bool decorationsEnabled = true;
-        [SerializeField] internal bool showFavoriteStars = true;
+        [SerializeField] internal bool navigationEnabled = true;
         [SerializeField] internal bool alternateRows;
+        [SerializeField] internal bool automaticIcons;
+        [SerializeField] internal bool contentHints;
+        [SerializeField] internal bool treeLines;
+        [SerializeField] internal bool twoLineNames;
+        [SerializeField] internal bool folderShortcuts;
         [SerializeField] private List<FolderDecoration> decorations = new List<FolderDecoration>();
-        [SerializeField] private List<string> favorites = new List<string>();
+        [SerializeField] private List<string> folderBookmarks = new List<string>();
         [SerializeField] private List<Color> paletteColors = new List<Color>();
         [SerializeField] private Color paletteColor = new Color32(137, 149, 166, 255);
 
@@ -65,15 +70,20 @@ namespace VRCLearn.ProjectDecorator.Editor
         internal void RestoreDefaults()
         {
             decorationsEnabled = true;
-            showFavoriteStars = true;
+            navigationEnabled = true;
             alternateRows = false;
+            automaticIcons = false;
+            contentHints = false;
+            treeLines = false;
+            twoLineNames = false;
+            folderShortcuts = false;
             Persist();
         }
         [NonSerialized] private Dictionary<string, FolderDecoration> lookup;
         [NonSerialized] private string persistedState;
 
         internal static event Action Changed;
-        internal IReadOnlyList<string> Favorites => favorites;
+        internal IReadOnlyList<string> FolderBookmarks => folderBookmarks;
 
         internal FolderDecoration GetDecoration(string guid)
         {
@@ -132,39 +142,51 @@ namespace VRCLearn.ProjectDecorator.Editor
             lookup.Remove(decoration.guid);
         }
 
-        internal bool IsFavorite(string guid) => favorites.Contains(guid);
-
-        internal bool AddFavorite(string guid)
+        internal static bool TryGetFolderGuid(Object asset, out string guid)
         {
-            if (string.IsNullOrEmpty(guid) || string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(guid)) || favorites.Contains(guid))
+            guid = string.Empty;
+            if (asset == null || !EditorUtility.IsPersistent(asset))
                 return false;
-            favorites.Add(guid);
+            string path = AssetDatabase.GetAssetPath(asset);
+            if (!AssetDatabase.IsValidFolder(path))
+                return false;
+            guid = AssetDatabase.AssetPathToGUID(path);
+            return !string.IsNullOrEmpty(guid);
+        }
+
+        internal bool InsertBookmarks(IEnumerable<string> guids, int index)
+        {
+            var added = new List<string>();
+            foreach (string guid in guids)
+            {
+                if (!string.IsNullOrEmpty(guid) && !folderBookmarks.Contains(guid) && !added.Contains(guid) &&
+                    AssetDatabase.IsValidFolder(AssetDatabase.GUIDToAssetPath(guid)))
+                    added.Add(guid);
+            }
+            if (added.Count == 0)
+                return false;
+            folderBookmarks.InsertRange(Mathf.Clamp(index, 0, folderBookmarks.Count), added);
             Persist();
             return true;
         }
 
-        internal void RemoveFavorite(string guid)
+        internal void RemoveBookmark(string guid)
         {
-            if (favorites.Remove(guid))
+            if (folderBookmarks.Remove(guid))
                 Persist();
         }
 
-        internal void ToggleFavorite(string guid)
+        // The drop position is a gap in the list before removing the dragged item.
+        internal void MoveBookmark(string guid, int gap)
         {
-            if (IsFavorite(guid))
-                RemoveFavorite(guid);
-            else
-                AddFavorite(guid);
-        }
-
-        internal void MoveFavorite(string guid, int offset)
-        {
-            int current = favorites.IndexOf(guid);
-            int next = current + offset;
-            if (current < 0 || next < 0 || next >= favorites.Count)
+            int current = folderBookmarks.IndexOf(guid);
+            if (current < 0 || gap < 0 || gap > folderBookmarks.Count)
                 return;
-            favorites.RemoveAt(current);
-            favorites.Insert(next, guid);
+            int next = gap > current ? gap - 1 : gap;
+            if (next == current)
+                return;
+            folderBookmarks.RemoveAt(current);
+            folderBookmarks.Insert(next, guid);
             Persist();
         }
 

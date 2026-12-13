@@ -129,8 +129,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 return;
             }
 
-            bool insideClickArea = clickArea.Contains(evt.mousePosition) &&
-                !ProjectDecorator.IsFavoriteStar(clickArea, evt.mousePosition);
+            bool insideClickArea = clickArea.Contains(evt.mousePosition);
             if (evt.type == EventType.MouseDown && evt.button == 0 && !selectionModifier && insideClickArea)
             {
                 pressedPaletteTarget = target;
@@ -164,7 +163,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             });
         }
 
-        private static void RunOnNextUpdate(Action action)
+        internal static void RunOnNextUpdate(Action action)
         {
             EditorApplication.update += Run;
 
@@ -247,39 +246,6 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static Texture2D LoadArtwork(string guid) => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid));
 
         private static string GetFolderName(string guid) => System.IO.Path.GetFileName(AssetDatabase.GUIDToAssetPath(guid));
-
-        internal static void DrawArtwork(Rect tile, Texture2D texture, float size, Color tint)
-        {
-            if (texture == null || Event.current.type != EventType.Repaint)
-                return;
-            ArtworkMetrics metrics = GetArtworkMetrics(texture);
-            Rect rect = FitArtwork(tile, metrics, texture.width, texture.height, size);
-            Color previous = GUI.color;
-            GUI.color *= tint;
-            GUI.DrawTextureWithTexCoords(rect, texture, metrics.bounds, true);
-            GUI.color = previous;
-        }
-
-        private static Texture2D sharedStarArtwork;
-        private static Texture2D sharedAddArtwork;
-        internal static Texture2D StarArtwork
-        {
-            get
-            {
-                if (sharedStarArtwork == null)
-                    sharedStarArtwork = LoadArtwork(StarArtworkGuid);
-                return sharedStarArtwork;
-            }
-        }
-        internal static Texture2D AddArtwork
-        {
-            get
-            {
-                if (sharedAddArtwork == null)
-                    sharedAddArtwork = LoadArtwork(AddArtworkGuid);
-                return sharedAddArtwork;
-            }
-        }
 
         private void OnEnable()
         {

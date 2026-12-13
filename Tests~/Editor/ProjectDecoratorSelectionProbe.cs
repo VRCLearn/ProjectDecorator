@@ -97,7 +97,7 @@ public static class ProjectSelectionProbe
     }
     private static void Colors(bool enabled, Job job)
     {
-        projectType.GetField("decorationsEnabled", Any).SetValue(projectSettings, enabled); projectType.GetField("alternateRows", Any).SetValue(projectSettings, job.alternate); projectType.GetField("showFavoriteStars", Any).SetValue(projectSettings, false);
+        projectType.GetField("decorationsEnabled", Any).SetValue(projectSettings, enabled); projectType.GetField("alternateRows", Any).SetValue(projectSettings, job.alternate);
         object style = Read(hdSettings, "styleData"); style.GetType().GetField("twoToneBackground", Any).SetValue(style, job.alternate);
         foreach (Node node in Nodes.Where(node => node.color.HasValue))
         {
