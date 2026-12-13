@@ -52,7 +52,7 @@ The following settings start disabled.
 
 ## Settings and data
 
-Open **Tools > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The page follows HierarchyDecorator's General/Visual tabs, section styling, GitHub link and Restore controls. Restoring defaults keeps saved decorations, custom colors and bookmarks.
+Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The page follows HierarchyDecorator's General/Visual tabs, section styling, GitHub link and Restore controls. Restoring defaults keeps saved decorations, custom colors and bookmarks.
 
 The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The preference is independent from the other decorators.
 

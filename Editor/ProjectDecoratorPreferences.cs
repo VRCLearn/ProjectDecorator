@@ -9,9 +9,11 @@ namespace VRCLearn.ProjectDecorator.Editor
 {
     internal static class ProjectDecoratorPreferences
     {
+        private const string MenuRoot = "Tools/UnityDecorator/ProjectDecorator/";
+        private const string LanguageMenu = MenuRoot + "Language/";
         private static int selectedTabIndex;
 
-        [MenuItem("Tools/ProjectDecorator/Settings", priority = 20)]
+        [MenuItem(MenuRoot + "Settings", priority = 20)]
         private static void OpenSettings() => SettingsService.OpenUserPreferences("Preferences/ProjectDecorator");
 
         [SettingsProvider]
@@ -94,7 +96,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        [MenuItem("Tools/ProjectDecorator/Restore Default Settings…", priority = 40)]
+        [MenuItem(MenuRoot + "Restore Default Settings…", priority = 40)]
         private static void RestoreDefaults()
         {
             if (EditorUtility.DisplayDialog(SettingsLocalization.Text("Restore Default Settings"),
@@ -109,17 +111,17 @@ namespace VRCLearn.ProjectDecorator.Editor
             InternalEditorUtility.RepaintAllViews();
         }
 
-        [MenuItem("Tools/ProjectDecorator/Language/Auto")]
+        [MenuItem(LanguageMenu + "Auto")]
         private static void AutoLanguage() => SelectLanguage(SettingsLanguage.Auto);
-        [MenuItem("Tools/ProjectDecorator/Language/English")]
+        [MenuItem(LanguageMenu + "English")]
         private static void EnglishLanguage() => SelectLanguage(SettingsLanguage.English);
-        [MenuItem("Tools/ProjectDecorator/Language/日本語")]
+        [MenuItem(LanguageMenu + "日本語")]
         private static void JapaneseLanguage() => SelectLanguage(SettingsLanguage.Japanese);
-        [MenuItem("Tools/ProjectDecorator/Language/한국어")]
+        [MenuItem(LanguageMenu + "한국어")]
         private static void KoreanLanguage() => SelectLanguage(SettingsLanguage.Korean);
-        [MenuItem("Tools/ProjectDecorator/Language/繁體中文")]
+        [MenuItem(LanguageMenu + "繁體中文")]
         private static void TraditionalLanguage() => SelectLanguage(SettingsLanguage.TraditionalChinese);
-        [MenuItem("Tools/ProjectDecorator/Language/简体中文")]
+        [MenuItem(LanguageMenu + "简体中文")]
         private static void SimplifiedLanguage() => SelectLanguage(SettingsLanguage.SimplifiedChinese);
     }
 }

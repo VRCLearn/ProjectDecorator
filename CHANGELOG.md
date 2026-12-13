@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Move settings, language selection and the restore command to **Tools > UnityDecorator > ProjectDecorator**.
+
 - Match HierarchyDecorator's tree guides with solid branches, dashed ancestor lines and one-pixel strokes. Customize both line styles, color and horizontal connectors in Visual settings.
 - End each branch at its last child and leave space for folder icons and foldout arrows.
 
@@ -15,7 +17,7 @@ The Project toolbar replaces the separate ProjectDecorator Favorites window and 
 
 - Browse back and forward independently in each Project window.
 - Drag folders to add or reorder bookmarks, middle-click to remove them and search by name or path in the overflow menu.
-- Enable automatic folder icons, content type indicators, two-line thumbnail names, hierarchy lines and folder shortcuts under **Tools > ProjectDecorator > Settings**.
+- Enable automatic folder icons, content type indicators, two-line thumbnail names, hierarchy lines and folder shortcuts in the ProjectDecorator settings.
 
 ## [0.1.1] - 2026-12-04
 
