@@ -15,7 +15,6 @@ public static class ProjectSelectionProbe
     private const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.FlattenHierarchy;
     private const string RootPath = "Assets/__ProjectSelectionProbe";
     private static readonly Color Blue = new Color32(103,151,233,255), Red = new Color32(222,104,111,255), Green = new Color32(130,181,107,255);
-    private static readonly Color StateWash = new Color(0.214f,0.42f,0.76f,1f);
     private sealed class Node { public string name, path; public int parent; public Color? color; public bool region; public GameObject gameObject; public Object folder; }
     private sealed class Job { public string name, pane; public bool focused, alternate, rename; }
     [Serializable] private sealed class Row { public string path; public Rect rect, renameRect; public bool selected, focused, renaming; }
@@ -56,19 +55,19 @@ public static class ProjectSelectionProbe
         try
         {
             if (!File.Exists("ProjectSettings/StyleParity.enabled")) throw new InvalidOperationException("Disposable marked project required.");
-            hdFile = File.Exists("UserSettings/Settings.asset") ? File.ReadAllBytes("UserSettings/Settings.asset") : null;
+            hdFile = File.Exists("UserSettings/HierarchyDecorator.asset") ? File.ReadAllBytes("UserSettings/HierarchyDecorator.asset") : null;
             projectFile = File.Exists("UserSettings/ProjectDecorator.asset") ? File.ReadAllBytes("UserSettings/ProjectDecorator.asset") : null;
             filesCaptured = true;
             output = Path.GetFullPath("Logs/ProjectSelection"); Directory.CreateDirectory(output); Application.logMessageReceived += OnLog;
             projectType = Find("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings", "VRCLearn.ProjectDecorator.Editor");
             projectSettings = (Object)projectType.GetProperty("instance", Any).GetValue(null); projectJson = EditorJsonUtility.ToJson(projectSettings);
-            hdOwnerType = Find("HierarchyDecorator.Editor.HierarchyDecorator", "VRCLearn.HierarchyDecorator.Editor");
-            hdSettings = (Object)hdOwnerType.GetProperty("Settings", Any).GetValue(null); hdJson = EditorJsonUtility.ToJson(hdSettings);
+            hdOwnerType = Find("VRCLearn.HierarchyDecorator.Editor.HierarchyPreferences", "VRCLearn.HierarchyDecorator.Editor");
+            hdSettings = (Object)hdOwnerType.GetProperty("instance", Any).GetValue(null); hdJson = EditorJsonUtility.ToJson(hdSettings);
             hdColors = Read(hdSettings, "RowColors");
-            object global = Read(hdSettings, "globalData"), style = Read(hdSettings, "styleData");
-            global.GetType().GetField("showActiveToggles", Any).SetValue(global, false); global.GetType().GetField("showBreadcrumbs", Any).SetValue(global, false);
-            style.GetType().GetField("displayTags", Any).SetValue(style, false); style.GetType().GetField("displayLayers", Any).SetValue(style, false);
-            ((IList)style.GetType().GetField("styles", Any).GetValue(style)).Clear();
+            object options = Read(hdSettings, "options");
+            foreach (string flag in new[] {"active", "tags", "layers", "components", "lines"})
+                options.GetType().GetField(flag, Any).SetValue(options, false);
+            options.GetType().GetField("decorations", Any).SetValue(options, true);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Add("__ProjectSelectionProbe", -1, null, false); Add("01 Blue Region", 0, Blue, true);
             Add("01 Inherited", 1, null, false); Add("02 Own Red", 1, Red, false); Add("03 Nested Green", 1, Green, true);
@@ -98,7 +97,7 @@ public static class ProjectSelectionProbe
     private static void Colors(bool enabled, Job job)
     {
         projectType.GetField("decorationsEnabled", Any).SetValue(projectSettings, enabled); projectType.GetField("alternateRows", Any).SetValue(projectSettings, job.alternate);
-        object style = Read(hdSettings, "styleData"); style.GetType().GetField("twoToneBackground", Any).SetValue(style, job.alternate);
+        object style = Read(hdSettings, "options"); style.GetType().GetField("alternate", Any).SetValue(style, job.alternate);
         foreach (Node node in Nodes.Where(node => node.color.HasValue))
         {
             Color? color = enabled ? node.color : null;
@@ -135,11 +134,12 @@ public static class ProjectSelectionProbe
     }
     private static void PrepareReference(Job job)
     {
-        bool registered = (EditorApplication.hierarchyWindowItemOnGUI?.GetInvocationList() ?? new Delegate[0]).Any(callback => callback.Method.DeclaringType?.FullName == "HierarchyDecorator.Editor.HierarchyManager");
-        Diagnostics.Add("HD native handler initially registered=" + registered + "; same Settings instance=" + ReferenceEquals(hdSettings, hdOwnerType.GetProperty("Settings", Any).GetValue(null)) + "; pending=" + string.Join(",", (EditorApplication.delayCall?.GetInvocationList() ?? new Delegate[0]).Select(callback => callback.Method.DeclaringType?.Name + "." + callback.Method.Name)));
-        Require(ReferenceEquals(hdSettings, hdOwnerType.GetProperty("Settings", Any).GetValue(null)), "HD reference Settings instance changed.");
+        Require((EditorApplication.hierarchyWindowItemOnGUI?.GetInvocationList() ?? new Delegate[0])
+            .Any(callback => callback.Method.DeclaringType?.FullName == "VRCLearn.HierarchyDecorator.Editor.HierarchyCanvas"),
+            "The Hierarchy callback must be installed by the package itself.");
+        Require(ReferenceEquals(hdSettings, hdOwnerType.GetProperty("instance", Any).GetValue(null)), "Settings instance changed.");
         Colors(true, job);
-        Type palette = Find("HierarchyDecorator.Editor.GameObjectIconWindow", "VRCLearn.HierarchyDecorator.Editor");
+        Type palette = Find("VRCLearn.HierarchyDecorator.Editor.GameObjectIconWindow", "VRCLearn.HierarchyDecorator.Editor");
         foreach (Node node in Nodes.Where(node => node.color.HasValue))
         {
             object[] args = {node.gameObject, default(Color), false};
@@ -147,11 +147,6 @@ public static class ProjectSelectionProbe
             bool paletteColor = (bool)palette.GetMethod("IsPaletteColor", Any).Invoke(null, new object[] {hdSettings, node.color.Value});
             Diagnostics.Add("HD " + node.path + ": TryGetColor=" + found + " color=" + args[1] + " region=" + args[2] + "; palette=" + paletteColor + "; scene=" + node.gameObject.scene.path + "; flags=" + node.gameObject.hideFlags + "; icon=" + EditorGUIUtility.GetIconForObject(node.gameObject)?.name);
             Require(found && paletteColor && !string.IsNullOrEmpty(node.gameObject.scene.path) && node.gameObject.hideFlags == HideFlags.None, "HD reference fixture is not renderable.");
-        }
-        if (!registered)
-        {
-            Find("HierarchyDecorator.Editor.HierarchyManager", "VRCLearn.HierarchyDecorator.Editor").GetMethod("Initialize", Any).Invoke(null, null);
-            Diagnostics.Add("Called original public HierarchyManager.Initialize to register its real native rendering callback in this marked CLI fixture. This is a rendering comparison, not an HD startup-lifecycle pass.");
         }
         referenceReady = true;
     }
@@ -233,8 +228,16 @@ public static class ProjectSelectionProbe
             CheckSample(before, after, result, "body/" + index, body, color, alpha);
             CheckSample(before, after, result, "icon/" + index, corner, color, alpha);
             Require(Diff(Point(after, body), Point(after, corner)) < 0.015f, "Native icon background differs from body: " + job.name + " " + index);
-            if (job.alternate) { Color basis = Point(before, body); Color unwashed=new Color((basis.r-StateWash.r*0.2f)/0.8f,(basis.g-StateWash.g*0.2f)/0.8f,(basis.b-StateWash.b*0.2f)/0.8f,1); Require(Mathf.Max(unwashed.r,unwashed.g,unwashed.b)-Mathf.Min(unwashed.r,unwashed.g,unwashed.b)<0.02f,"Two-tone baseline must contain the original HD StateDrawer wash over gray, without native blue selection."); }
-            if (job.pane == "Project") CheckLabel(before, after, row, result);
+            if (job.alternate)
+            {
+                var plain = Results.Single(item => item.pane == job.pane && !item.alternate && item.focused == job.focused);
+                var basis = plain.samples.Single(sample => sample.key == "body/" + index).baseline;
+                Color striped = Point(before, body);
+                Color ink = EditorGUIUtility.isProSkin ? Color.white : Color.black;
+                float delta = Mathf.Min(Diff(striped, Color.Lerp(basis, ink, 0.045f)), Diff(striped, Color.Lerp(basis, ink, 0.009f)));
+                Require(delta < 0.008f, job.name + " lost its native selection under stripes: " + row.path);
+            }
+            CheckLabel(before, after, row, result);
         }
         float blueX = rows[Nodes[1].path].rect.x + 3, greenX = rows[Nodes[4].path].rect.x + 3;
         CheckSample(before, after, result, "band/inherited-blue", new Vector2(blueX, rows[Nodes[2].path].rect.y + 0.5f), Blue, 0.24f);
@@ -252,7 +255,6 @@ public static class ProjectSelectionProbe
     {
         Color basis = Point(before, point), actual = Point(after, point);
         Color target=tint.HasValue?new Color(tint.Value.r,tint.Value.g,tint.Value.b,1):basis;
-        if(result.alternate&&tint.HasValue)target=Color.Lerp(target,StateWash,0.2f);
         Color expected=tint.HasValue?Color.Lerp(basis,target,alpha):basis;
         result.samples.Add(new Sample {key = key, position = point, baseline = basis, actual = actual, expected = expected});
         Require(Diff(actual, expected) < 0.015f, result.name + " " + key + ": expected=" + expected + ", actual=" + actual + ", baseline=" + basis);
@@ -296,10 +298,10 @@ public static class ProjectSelectionProbe
         EditorApplication.update-=Tick;EditorApplication.hierarchyWindowItemOnGUI-=ObserveHierarchy;EditorApplication.projectWindowItemInstanceOnGUI-=ObserveProject;
         if(error!=null)Errors.Add(error.ToString());EndRename();foreach(EditorWindow window in new[]{project,hierarchy,inspector})if(window!=null)window.Close();if(native!=null)Object.DestroyImmediate(native);
         if(projectSettings!=null&&projectJson!=null){EditorJsonUtility.FromJsonOverwrite(projectJson,projectSettings);projectType.GetField("lookup",Any).SetValue(projectSettings,null);projectType.GetMethod("Persist",Any).Invoke(projectSettings,null);}
-        if(hdSettings!=null&&hdJson!=null){EditorJsonUtility.FromJsonOverwrite(hdJson,hdSettings);hdOwnerType.GetMethod("SaveSettings",Any).Invoke(null,new object[]{hdSettings});}
+        if(hdSettings!=null&&hdJson!=null){EditorJsonUtility.FromJsonOverwrite(hdJson,hdSettings);hdOwnerType.GetMethod("Persist",Any).Invoke(hdSettings,null);}
         if(filesCaptured)
         {
-            RestoreFile("UserSettings/Settings.asset",hdFile); RestoreFile("UserSettings/ProjectDecorator.asset",projectFile);
+            RestoreFile("UserSettings/HierarchyDecorator.asset",hdFile); RestoreFile("UserSettings/ProjectDecorator.asset",projectFile);
             if(hdSettings!=null)EditorUtility.ClearDirty(hdSettings);if(projectSettings!=null)EditorUtility.ClearDirty(projectSettings);
             Diagnostics.Add("Restored both original project-local UserSettings files byte-for-byte after restoring Settings JSON; no source package Settings asset was written.");
         }

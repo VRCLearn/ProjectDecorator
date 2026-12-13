@@ -151,15 +151,17 @@ def source_assets(manifest: dict) -> list[Asset]:
     mit = files.get(UNITY_ROOT + "/LICENSE-MIT.md", b"")
     apache = files.get(UNITY_ROOT + "/LICENSE-APACHE.md", b"")
     notice = files.get(UNITY_ROOT + "/NOTICE.md", b"")
-    if any(text not in mit for text in (b"Damian Slocombe", b"VRCLearn",
+    if any(text not in mit for text in (b"Copyright (c) 2026 VRCLearn",
                                        b"Permission is hereby granted, free of charge",
                                        b"THE SOFTWARE IS PROVIDED")):
-        raise ValueError("The complete MIT license and original copyright notices must remain in the release.")
+        raise ValueError("The complete MIT license and copyright notice must remain in the release.")
     if any(text not in apache for text in (b"Apache License", b"Version 2.0", b"END OF TERMS AND CONDITIONS")):
         raise ValueError("The complete Apache License 2.0 must remain in the release.")
-    if any(text not in notice for text in (b"Damian Slocombe", b"ProjectDecoratorStyle.cs",
-                                          b"ProjectDecoratorPreferences.cs", b"MIT")):
-        raise ValueError("The NOTICE must identify the original MIT settings style and header/tab-layout portions.")
+    if any(text not in notice for text in (REPOSITORY.split("/")[-1].encode(), b"Copyright (c) 2026 VRCLearn",
+                                            LICENSE_DECLARATION.encode())):
+        raise ValueError("The NOTICE must identify the package, copyright and both license options.")
+    if LICENSE_DECLARATION.encode() not in files[UNITY_ROOT + "/LICENSE.md"]:
+        raise ValueError("The license index must offer both licenses.")
     return assets
 
 

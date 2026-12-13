@@ -269,18 +269,15 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 Rect viewport = TreeViewport(context);
                 Rect background = new Rect(iconRect.x, iconRect.y, Mathf.Max(0f, viewport.xMax - iconRect.x), iconRect.height);
-                Color baseColor = TreeBaseColor(iconRect, settings.alternateRows);
-                Rect visibleRow = new Rect(viewport.xMin, iconRect.y, viewport.width, iconRect.height);
-                Color stateWash = Color.clear;
+                // Keep Unity's existing hover, focus and selection. Tint the same
+                // native background in both panes before the folder region is applied.
+                Color stripe = Color.clear;
                 if (settings.alternateRows)
                 {
-                    // Match Hierarchy's two-tone ordering, including its overlay
-                    // state layer. The full gutter must lose the native blue too.
-                    EditorGUI.DrawRect(visibleRow, baseColor);
-                    if (selected)
-                        stateWash = new Color(0.214f, 0.42f, 0.76f, 0.2f);
-                    else if (visibleRow.Contains(Event.current.mousePosition))
-                        stateWash = new Color(0.3f, 0.3f, 0.3f, 0.2f);
+                    bool even = (Mathf.RoundToInt(iconRect.y / iconRect.height) & 1) == 0;
+                    stripe = EditorGUIUtility.isProSkin ? Color.white : Color.black;
+                    stripe.a = even ? 0.045f : 0.009f;
+                    EditorGUI.DrawRect(new Rect(viewport.xMin, iconRect.y, viewport.width, iconRect.height), stripe);
                 }
                 if (settings.decorationsEnabled)
                     DrawParentRegions(context, gui, item, iconRect);
@@ -291,17 +288,14 @@ namespace VRCLearn.ProjectDecorator.Editor
                     tint.a = inherited ? (EditorGUIUtility.isProSkin ? 0.24f : 0.16f) : (EditorGUIUtility.isProSkin ? 0.56f : 0.40f);
                     EditorGUI.DrawRect(background, tint);
                 }
-                if (stateWash.a > 0f)
-                    EditorGUI.DrawRect(visibleRow, stateWash);
-                // The native label/foldout have not been drawn yet. Restore only
-                // the native icon that the earlier icon pass already painted.
-                EditorGUI.DrawRect(iconRect, baseColor);
-                if (!settings.alternateRows)
-                    RestoreTreeBackground(context, gui, item, iconRect, selected, focused);
+                // Repaint the icon once, above the native background and both tints.
+                Color canvas = EditorGUIUtility.isProSkin ? new Color32(56, 56, 56, 255) : new Color32(204, 204, 204, 255);
+                EditorGUI.DrawRect(iconRect, canvas);
+                RestoreTreeBackground(context, gui, item, iconRect, selected, focused);
+                if (settings.alternateRows)
+                    EditorGUI.DrawRect(iconRect, stripe);
                 if (tint.a > 0f)
                     EditorGUI.DrawRect(iconRect, tint);
-                if (stateWash.a > 0f)
-                    EditorGUI.DrawRect(iconRect, stateWash);
                 Texture nativeIcon = Call(gui, "GetEffectiveIcon", item, selected, focused) as Texture;
                 if (nativeIcon != null)
                     GUI.DrawTexture(iconRect, nativeIcon, ScaleMode.ScaleToFit);
@@ -459,7 +453,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 // Match the native row ordering: hover, then focused/unfocused
                 // selection. Restore the base under cleared icon slots before
-                // their single color overlay. Alternating rows use their own base.
+                // applying the stripe and any folder color.
                 Rect nativeRow = new Rect(0f, clip.y, viewport.xMax, clip.height);
                 Call(gui, "DrawItemBackground", nativeRow, row, item, selected, focused);
                 if (selected && (bool)Read(gui, "drawSelection"))
@@ -527,17 +521,6 @@ namespace VRCLearn.ProjectDecorator.Editor
             float size = icon.width <= 20f ? Mathf.Min(10f, icon.width) : Mathf.Min(24f, icon.width * 0.42f);
             Rect rect = new Rect(icon.xMax - size, icon.yMax - size, size, size);
             GUI.DrawTexture(rect, badge, ScaleMode.ScaleToFit);
-        }
-
-        private static Color TreeBaseColor(Rect row, bool alternate)
-        {
-            if (alternate)
-            {
-                bool even = Mathf.FloorToInt(row.y / Mathf.Max(1f, row.height)) % 2 == 0;
-                float value = EditorGUIUtility.isProSkin ? (even ? 0.25f : 0.225f) : (even ? 0.8f : 0.765f);
-                return new Color(value, value, value, 1f);
-            }
-            return EditorGUIUtility.isProSkin ? new Color(0.219f, 0.219f, 0.219f) : new Color(0.8f, 0.8f, 0.8f);
         }
 
         private static bool Contains(IEnumerable values, int id)

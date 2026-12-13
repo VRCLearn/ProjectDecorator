@@ -1,16 +1,4 @@
 ProjectDecorator
 Copyright (c) 2026 VRCLearn
 
-This package includes the following portions adapted from
-WooshiiDev/HierarchyDecorator (https://github.com/WooshiiDev/HierarchyDecorator):
-
-- Editor/ProjectDecoratorStyle.cs: settings style definitions from Style.cs.
-- Editor/ProjectDecoratorPreferences.cs: settings header and tab layout from
-  SettingsEditor.cs.
-
-Original portions: Copyright (c) 2020 - 2024 Damian Slocombe (Wooshii), MIT License.
-The original copyright and permission notices are included in LICENSE-MIT.md
-and must be retained under either license choice.
-
-VRCLearn's contributions are available under MIT OR Apache-2.0, at your option.
-Unity-provided icons remain Unity editor resources.
+The code and original package artwork in this distribution are offered under MIT OR Apache-2.0. This choice does not extend to Unity, installed SDKs, user assets or other third-party materials. Editor icons requested from Unity at runtime remain Unity resources. Product names belong to their respective owners.

@@ -2,10 +2,11 @@
 
 ## Unreleased
 
-- Move settings, language selection and the restore command to **Tools > UnityDecorator > ProjectDecorator**.
-
-- Match HierarchyDecorator's tree guides with solid branches, dashed ancestor lines and one-pixel strokes. Customize both line styles, color and horizontal connectors in Visual settings.
-- End each branch at its last child and leave space for folder icons and foldout arrows.
+- Find settings, language selection and the restore command under **Tools → UnityDecorator → ProjectDecorator**. The menu keeps a consistent position alongside the other decorators.
+- Use the new General and Visual tabs to control navigation, folder decorations and tree guides. The page adapts to narrow Preferences windows.
+- Follow deep folder trees with solid branches, dashed ancestor lines and pixel-aligned strokes. Set independent line styles, adjust opacity or hide horizontal connectors. Branches stop at their last child and leave the foldout clear.
+- Keep Unity's active and inactive selections visible under alternating backgrounds.
+- The settings panel and styles have been replaced. The current implementation is available under **MIT OR Apache-2.0**. Earlier releases retain their own terms.
 
 ## [0.2.0] - 2026-12-13
 

@@ -21,7 +21,7 @@ namespace VRCLearn.ProjectDecorator.Editor
     {
         private const string PreferenceKey = "com.vrclearn.projectdecorator.language";
         private static readonly string[] LanguageCodes = { "auto", "en", "ja", "ko", "zh-Hant", "zh-Hans" };
-        private static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
+        internal static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
         private static readonly Dictionary<string, string[]> Translations = new Dictionary<string, string[]>
         {
@@ -151,6 +151,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 EditorPrefs.SetString(PreferenceKey, LanguageCodes[(int)value]);
 
                 RefreshContents();
+                UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
             }
         }
 
@@ -193,12 +194,5 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
             return labels;
         }
-
-        internal static void DrawLanguageSelector()
-        {
-            int selected = EditorGUILayout.Popup(Content("Language"), (int)Language, LanguageNames);
-            Language = (SettingsLanguage)selected;
-        }
-
     }
 }

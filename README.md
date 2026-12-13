@@ -1,6 +1,6 @@
 # ProjectDecorator
 
-Lightweight Unity Project window enhancements by VRCLearn. ProjectDecorator uses the same palette, artwork, settings layout and language choices as HierarchyDecorator, and installs independently alongside it and InspectorDecorator.
+Bookmark folders, navigate back and forward, and give each part of your Unity project a recognizable color and icon. ProjectDecorator is an Editor-only tool by VRCLearn. [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) uses the same visual language in the Hierarchy. Each package works on its own.
 
 ## Requirements and installation
 
@@ -19,13 +19,13 @@ Alternatively copy the `Editor` folder and its `.meta` file into `Assets/VRCLear
 ## Folder decorations
 
 - **Alt-click a folder's row or thumbnail** to open the palette beside the clicked folder at the pointer position, constrained to the screen bounds. Selection stays unchanged; ordinary folder clicks, double-clicks and dragging retain Unity's native behavior.
-- **Folder Color** uses HierarchyDecorator's eight swatches. In the content list, thumbnails and bookmarks, it tints the native folder icon. Only the Project tree paints row backgrounds. Hover over a swatch to preview; click to apply and close the palette.
+- **Folder Color** offers eight built-in swatches. In the content list, thumbnails and bookmarks, it tints the native folder icon. Only the Project tree paints row backgrounds. Hover over a swatch to preview; click to apply and close the palette.
 - **Folder Icon** uses the same grouped icon tiles. In every view, including the Project tree, the chosen icon is a small badge at the bottom-right of the native folder icon. The folder silhouette stays visible.
 - The first tile in each group resets its color or icon independently. Undo/Redo restores each change and its saved personal settings.
 - The **+** beside Folder Color opens Unity's color picker. Closing it registers a custom swatch; then click the swatch to apply it. Right-click a custom swatch to remove it, with confirmation before clearing matching folder rows.
 - The **+** beside Folder Icon opens Unity's texture picker. Choosing a project texture applies it and closes the palette. Cancelling returns to the palette. Escape and clicking outside dismiss it.
 - **Hold Alt while choosing a color** to color the folder's tree region. The tree shows a softer background on descendants; the nearest colored region wins, and an explicit color on a child overrides its own row. Ancestor regions remain continuous through the indentation; nested regions retain the outer region bands. Region inheritance does not color other content tiles or bookmarks. A normal color choice switches that folder back to its own-color mode.
-- **Selection** follows HierarchyDecorator: selected tree rows retain their own color and ancestor region bands. Normal mode blends these colors over the active/inactive native selection background; alternating-background mode uses its alternating base and adds the same final selection/hover highlight as HierarchyDecorator. Rename fields keep Unity's native drawing.
+- **Selected tree rows** retain their own color and ancestor region bands. Both modes keep Unity's focused and unfocused selections visible. Alternating backgrounds add subtle stripes beneath the folder color. Rename fields keep Unity's native drawing.
 - Optional alternating backgrounds apply to tree rows only. Folder icon color and corner badges also appear in bookmarks.
 
 Changes are personal. No folder names, importers or resource `.meta` files are modified. Folder regions are stored on their root folder and follow the current subtree without copying decorations into children.
@@ -52,7 +52,7 @@ The following settings start disabled.
 
 ## Settings and data
 
-Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The page follows HierarchyDecorator's General/Visual tabs, section styling, GitHub link and Restore controls. Restoring defaults keeps saved decorations, custom colors and bookmarks.
+Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The General tab controls bookmarks and shortcuts. The Visual tab controls folder artwork, grid labels and tree lines. Use the header to change language or open the repository. Restoring defaults keeps saved decorations, custom colors and bookmarks.
 
 The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The preference is independent from the other decorators.
 
@@ -70,8 +70,8 @@ Saved colors tint the native folder icon in content views and the background in 
 
 `Tests~/Editor/ProjectDecoratorRegionProbe.cs` verifies native region rendering in a marked disposable project with ProjectDecorator installed as a package. Use the same marker, then launch with `-executeMethod ProjectRegionProbe.Run`. It covers nested indentation bands, ordinary row overrides, selected-row color blending, native rename protection, Packages ancestry and narrow-tree clipping; output is written under `Logs/ProjectRegions` before the test Editor exits.
 
-`Tests~/Editor/ProjectDecoratorSelectionProbe.cs` compares the actual HierarchyDecorator and ProjectDecorator selected-row rendering. Install both packages in the marked disposable project and run `-executeMethod ProjectSelectionProbe.Run`; comparisons cover focus and background modes. This optional verification does not add a runtime dependency on HierarchyDecorator.
+`Tests~/Editor/ProjectDecoratorSelectionProbe.cs` compares the actual HierarchyDecorator and ProjectDecorator selected-row rendering. Install ProjectDecorator and the redesigned HierarchyDecorator (2.x) in the marked disposable project and run `-executeMethod ProjectSelectionProbe.Run`; comparisons cover focus and background modes. This optional verification does not add a runtime dependency on HierarchyDecorator.
 
-## License and credits
+## License
 
-ProjectDecorator is available under **MIT OR Apache-2.0**, at your option. See [LICENSE.md](LICENSE.md), [LICENSE-MIT.md](LICENSE-MIT.md) and [LICENSE-APACHE.md](LICENSE-APACHE.md). This choice covers VRCLearn's contributions. The settings style definitions in `Editor/ProjectDecoratorStyle.cs` and the settings header and tab layout in `Editor/ProjectDecoratorPreferences.cs` are adapted from [WooshiiDev/HierarchyDecorator](https://github.com/WooshiiDev/HierarchyDecorator), Copyright (c) 2020 - 2024 Damian Slocombe (Wooshii). Those portions retain their MIT terms and notices under either choice; see [NOTICE.md](NOTICE.md). Unity-provided icons remain Unity editor resources.
+Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md) for the current implementation. See [LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md) for scope. [Historical releases](https://github.com/VRCLearn/ProjectDecorator/blob/main/Documentation~/History.md) keep their own license terms.
