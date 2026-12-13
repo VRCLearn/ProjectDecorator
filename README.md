@@ -7,7 +7,7 @@ Bookmark folders, navigate back and forward, and give each part of your Unity pr
 Unity **2022.3 or newer**.
 
 - **VPM (VCC / ALCOMD):** Open the [installation page](https://vrclearn.github.io/ProjectDecorator/), add the repository, and install **ProjectDecorator**. The repository URL is `https://vrclearn.github.io/ProjectDecorator/index.json`.
-- **UPM:** In Package Manager, choose **Add package from git URL** and enter the following URL. Append `#0.2.0` to pin the published version.
+- **UPM:** In Package Manager, choose **Add package from git URL** and enter the following URL. Append `#1.0.0` to pin the published version.
 - **UnityPackage:** Import the `.unitypackage` from [Releases](https://github.com/VRCLearn/ProjectDecorator/releases). It installs under `Assets/VRCLearn/ProjectDecorator`.
 
 ```
