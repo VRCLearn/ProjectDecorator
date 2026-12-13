@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased
+## [0.2.0] - 2026-12-13
 
-- Show folder bookmarks and independent back/forward history in the Project toolbar. Drag to add or reorder folders and search all bookmarks from the overflow menu.
-- Replace the separate Favorites window and row stars. Individual files cannot be bookmarked. The new bookmark list starts empty. Existing personal folder decorations are unaffected.
-- Add opt-in content badges, type indicators, two-line thumbnail names, hierarchy lines and folder expansion shortcuts.
+### Upgrade notes
+
+The Project toolbar replaces the separate ProjectDecorator Favorites window and row stars. Bookmarks now accept folders only. Previous favorites are not imported. Drag your folders onto the toolbar to add them again. Personal folder decorations and Unity's built-in Favorites are unaffected.
+
+### Added
+
+- Browse back and forward independently in each Project window.
+- Drag folders to add or reorder bookmarks, middle-click to remove them and search by name or path in the overflow menu.
+- Enable automatic folder icons, content type indicators, two-line thumbnail names, hierarchy lines and folder shortcuts under **Tools > ProjectDecorator > Settings**.
 
 ## [0.1.1] - 2026-12-04
 
@@ -25,5 +31,6 @@
 - Official-template VPM installation website, verified package index and automated release workflows.
 - MIT or Apache-2.0 license choice, retaining MIT notices for original settings style and header/tab-layout portions.
 
+[0.2.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.2.0
 [0.1.1]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.1
 [0.1.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.0
