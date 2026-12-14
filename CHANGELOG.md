@@ -2,6 +2,7 @@
 
 ## [1.0.0] - 2026-12-14
 
+- Share the language preference with other UnityDecorator tools. The initial selection is Auto.
 - Find settings, language selection and the restore command under **Tools → UnityDecorator → ProjectDecorator**. The menu keeps a consistent position alongside the other decorators.
 - Use the new General and Visual tabs to control navigation, folder decorations and tree guides. The page adapts to narrow Preferences windows.
 - Follow deep folder trees with solid branches, dashed ancestor lines and pixel-aligned strokes. Set independent line styles, adjust opacity or hide horizontal connectors. Branches stop at their last child and leave the foldout clear.

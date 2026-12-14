@@ -7,7 +7,7 @@ Bookmark folders, navigate back and forward, and give each part of your Unity pr
 Unity **2022.3 or newer**.
 
 - **VPM (VCC / ALCOMD):** Open the [installation page](https://vrclearn.github.io/ProjectDecorator/), add the repository, and install **ProjectDecorator**. The repository URL is `https://vrclearn.github.io/ProjectDecorator/index.json`.
-- **UPM:** In Package Manager, choose **Add package from git URL** and enter the following URL. Append `#1.0.0` to pin the published version.
+- **UPM:** In Package Manager, choose **Add package from git URL** and enter the following URL. To pin a specific release, append `#` followed by a tag from [Releases](https://github.com/VRCLearn/ProjectDecorator/releases).
 - **UnityPackage:** Import the `.unitypackage` from [Releases](https://github.com/VRCLearn/ProjectDecorator/releases). It installs under `Assets/VRCLearn/ProjectDecorator`.
 
 ```
@@ -54,7 +54,7 @@ The following settings start disabled.
 
 Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The General tab controls bookmarks and shortcuts. The Visual tab controls folder artwork, grid labels and tree lines. Use the header to change language or open the repository. Restoring defaults keeps saved decorations, custom colors and bookmarks.
 
-The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The preference is independent from the other decorators.
+The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The selection applies to all installed UnityDecorator tools that share the preference.
 
 Settings and bookmarks stay in **`UserSettings/ProjectDecorator.asset`**, separately for each Unity project and user checkout. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete this file.
 

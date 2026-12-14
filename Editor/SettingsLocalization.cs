@@ -19,7 +19,8 @@ namespace VRCLearn.ProjectDecorator.Editor
     [InitializeOnLoad]
     internal static class SettingsLocalization
     {
-        private const string PreferenceKey = "com.vrclearn.projectdecorator.language";
+        private const string PreferenceKey = "com.vrclearn.unitydecorator.language";
+        private const string LanguageListeners = PreferenceKey + ".listeners";
         private static readonly string[] LanguageCodes = { "auto", "en", "ja", "ko", "zh-Hant", "zh-Hans" };
         internal static readonly string[] LanguageNames = { "Auto", "English", "日本語", "한국어", "繁體中文", "简体中文" };
 
@@ -89,12 +90,22 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             // DockArea can deserialize GUIContent owners before Unity permits native
             // preference and system-language queries. Static lookups stay managed-only.
-            EditorApplication.delayCall += InitializeLanguage;
+            EditorApplication.update += InitializeLanguage;
         }
 
         private static void InitializeLanguage()
         {
+            EditorApplication.update -= InitializeLanguage;
             automaticLanguage = AutomaticLanguage();
+            // Share changes inside this editor without requiring another Decorator assembly.
+            var domain = AppDomain.CurrentDomain;
+            var listeners = domain.GetData(LanguageListeners) as Action;
+            domain.SetData(LanguageListeners, listeners + ApplyLanguage);
+            ApplyLanguage();
+        }
+
+        private static void ApplyLanguage()
+        {
             language = LoadLanguage();
             // Auto may still be Auto while its resolved language changed from the
             // safe English fallback. Refresh existing GUIContent references as well.
@@ -147,11 +158,8 @@ namespace VRCLearn.ProjectDecorator.Editor
                 if ((int)value < 0 || (int)value >= LanguageCodes.Length || language == value)
                     return;
 
-                language = value;
                 EditorPrefs.SetString(PreferenceKey, LanguageCodes[(int)value]);
-
-                RefreshContents();
-                UnityEditorInternal.InternalEditorUtility.RepaintAllViews();
+                (AppDomain.CurrentDomain.GetData(LanguageListeners) as Action)?.Invoke();
             }
         }
 
