@@ -1,13 +1,10 @@
 # Changelog
 
-## Unreleased
+## [1.0.0] - 2026-12-15
 
 - Share custom colors, the last picker color and project icons between HierarchyDecorator and ProjectDecorator. Removing a palette entry keeps existing decorations.
-
-## [1.0.0] - 2026-12-14
-
-- Add a shared UnityDecorator home page in Preferences for language selection, installed versions, settings shortcuts and the VRCLearn GitHub link.
-- Store preferences separately from folder bookmarks, icons, colors and palettes under `UserSettings/UnityDecorator/`.
+- Add a shared UnityDecorator home page in Preferences for language selection, installed versions, per-package update checks, settings shortcuts and the VRCLearn GitHub link.
+- Store preferences separately from folder bookmarks, icons and colors under `UserSettings/UnityDecorator/`.
 - Share the language preference with other UnityDecorator tools. The initial selection is Auto.
 - Find settings, language selection and the restore command under **Tools → UnityDecorator → ProjectDecorator**. The menu keeps a consistent position alongside the other decorators.
 - Use the new General and Visual tabs to control navigation, folder decorations and tree guides. The page adapts to narrow Preferences windows.
