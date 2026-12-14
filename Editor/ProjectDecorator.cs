@@ -47,7 +47,12 @@ namespace VRCLearn.ProjectDecorator.Editor
             EditorApplication.projectChanged += Invalidate;
             Selection.selectionChanged += Repaint;
             ProjectDecoratorSettings.Changed += Repaint;
-            Undo.undoRedoPerformed += () => ProjectDecoratorSettings.instance.RefreshAfterUndo();
+            ProjectDecoratorData.Changed += Repaint;
+            Undo.undoRedoPerformed += () =>
+            {
+                ProjectDecoratorSettings.instance.RefreshAfterUndo();
+                ProjectDecoratorData.instance.RefreshAfterUndo();
+            };
             SettingsLocalization.LanguageChanged += Repaint;
             InstallNativeHooks();
             AssemblyReloadEvents.beforeAssemblyReload += RemoveNativeHooks;
@@ -126,7 +131,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         }
 
         internal static bool TryGetItemGuid(int instanceId, out string guid) =>
-            ProjectDecoratorSettings.TryGetAssetGuid(EditorUtility.InstanceIDToObject(instanceId), out guid);
+            ProjectDecoratorData.TryGetAssetGuid(EditorUtility.InstanceIDToObject(instanceId), out guid);
 
         internal static Color RowTint(Color color)
         {
@@ -152,7 +157,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 region = preview.ColorRegion;
                 return preview.Color.HasValue;
             }
-            FolderDecoration decoration = ProjectDecoratorSettings.instance.GetDecoration(guid);
+            FolderDecoration decoration = ProjectDecoratorData.instance.GetDecoration(guid);
             if (decoration == null || !decoration.hasColor)
                 return false;
             color = decoration.color;
@@ -306,7 +311,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 DrawContents(iconRect, (TreeViewItem)item, TreeViewport(context).xMax, guid);
             if (settings.decorationsEnabled && asset.folder)
             {
-                FolderDecoration decoration = settings.GetDecoration(guid);
+                FolderDecoration decoration = ProjectDecoratorData.instance.GetDecoration(guid);
                 FolderDecorationPopup.RowPreview preview = FolderDecorationPopup.GetRowPreview(guid);
                 DrawFolderBadge(iconRect, FolderIcon(guid, decoration, preview));
             }
@@ -473,7 +478,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             AssetInfo asset = GetAsset(guid);
             if (context == null || asset == null || !asset.folder)
                 return;
-            FolderDecoration decoration = ProjectDecoratorSettings.instance.GetDecoration(guid);
+            FolderDecoration decoration = ProjectDecoratorData.instance.GetDecoration(guid);
             FolderDecorationPopup.RowPreview preview = FolderDecorationPopup.GetRowPreview(guid);
             Color? color = preview.HasColor ? preview.Color : decoration != null && decoration.hasColor ? decoration.color : (Color?)null;
             Texture badge = FolderIcon(guid, decoration, preview);

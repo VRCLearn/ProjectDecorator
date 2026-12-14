@@ -21,7 +21,9 @@ public static class ProjectNavigationProbe
     private static readonly List<string> Errors = new List<string>();
     private static readonly string Output = "Logs/ProjectNavigation/";
     private static EditorWindow window, other;
-    private static Object settings;
+    private static Object settings, personal;
+    private static string originalData;
+    private static readonly Type Data = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorData, VRCLearn.ProjectDecorator.Editor", true);
     private static string original;
     private static IEnumerator test;
     private static double next;
@@ -56,8 +58,10 @@ public static class ProjectNavigationProbe
         if (original != null)
         {
             EditorJsonUtility.FromJsonOverwrite(original, settings);
-            Settings.GetField("lookup", Any).SetValue(settings, null);
+            EditorJsonUtility.FromJsonOverwrite(originalData, personal);
+            Data.GetField("lookup", Any).SetValue(personal, null);
             Change("Persist");
+            Settings.GetMethod("Persist", Any).Invoke(settings, null);
         }
         Application.logMessageReceived -= OnLog;
         File.WriteAllLines(Output + "results.txt", Checks.Concat(Errors));
@@ -77,8 +81,8 @@ public static class ProjectNavigationProbe
     }
 
     private static string Folder(EditorWindow w) => (string)Browser.GetMethod("GetActiveFolderPath", Any).Invoke(w, null);
-    private static void Change(string method, params object[] args) => Settings.GetMethod(method, Any).Invoke(settings, args);
-    private static List<string> Bookmarks => (List<string>)Settings.GetField("folderBookmarks", Any).GetValue(settings);
+    private static void Change(string method, params object[] args) => Data.GetMethod(method, Any).Invoke(personal, args);
+    private static List<string> Bookmarks => (List<string>)Data.GetField("folderBookmarks", Any).GetValue(personal);
     private static IMGUIContainer Bar => window.rootVisualElement.Q<IMGUIContainer>("ProjectDecorator.Navigation");
     private static Object Asset(string name) => AssetDatabase.LoadMainAssetAtPath(Root + "/" + name);
     private static void Send(EventType type, float x, int button = 0)
@@ -115,6 +119,8 @@ public static class ProjectNavigationProbe
         ProjectDecoratorValidation.SmokeProbe.Run();
         settings = (Object)Settings.GetProperty("instance", Any).GetValue(null);
         original = EditorJsonUtility.ToJson(settings);
+        personal = (Object)Data.GetProperty("instance", Any).GetValue(null);
+        originalData = EditorJsonUtility.ToJson(personal);
         Bookmarks.Clear();
         Settings.GetField("navigationEnabled", Any).SetValue(settings, true);
         if (!AssetDatabase.IsValidFolder(Root)) AssetDatabase.CreateFolder("Assets", "Avatar");
@@ -235,11 +241,11 @@ public static class ProjectNavigationProbe
         Check(popup == null && (bool)data.GetType().GetMethod("IsExpanded", Any, null, new[] {typeof(int)}, null).Invoke(data, new object[] {Asset("Materials").GetInstanceID()}), "Overflow opens a hidden bookmark");
         Check(Bar.resolvedStyle.display == DisplayStyle.Flex && !EditorGUIUtility.editingTextField, "Closing bookmark filter releases text focus");
         Settings.GetField("navigationEnabled", Any).SetValue(settings, false);
-        Change("Persist");
+        Settings.GetMethod("Persist", Any).Invoke(settings, null);
         yield return 0.6f;
         Check(Bar == null, "Disabling restores native window");
         Settings.GetField("navigationEnabled", Any).SetValue(settings, true);
-        Change("Persist");
+        Settings.GetMethod("Persist", Any).Invoke(settings, null);
         yield return 0.6f;
         Check(Bar != null, "Re-enabling attaches once");
 
@@ -319,7 +325,7 @@ public static class ProjectNavigationProbe
         var folderIcon = decorator.GetMethod("FolderIcon", Any);
         Check((Texture)folderIcon.Invoke(null, new object[] {sampleGuid, null, null}) == types[0].image, "Most common type supplies automatic icon");
         Change("SetIcon", sampleGuid, "builtin:AnimationClip Icon");
-        var manual = Settings.GetMethod("GetDecoration", Any).Invoke(settings, new object[] {sampleGuid});
+        var manual = Data.GetMethod("GetDecoration", Any).Invoke(personal, new object[] {sampleGuid});
         Check((Texture)folderIcon.Invoke(null, new object[] {sampleGuid, manual, null}) == EditorGUIUtility.IconContent("AnimationClip Icon").image, "Manual badge takes precedence");
         window.SendEvent(EditorGUIUtility.CommandEvent("Find"));
         yield return 0.3f;

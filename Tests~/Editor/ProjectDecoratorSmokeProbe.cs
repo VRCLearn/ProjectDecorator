@@ -18,7 +18,7 @@ namespace ProjectDecoratorValidation
 
         public static void Run()
         {
-            settingsType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings, VRCLearn.ProjectDecorator.Editor", true);
+            settingsType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorData, VRCLearn.ProjectDecorator.Editor", true);
             settings = (Object)settingsType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
             string originalJson = EditorJsonUtility.ToJson(settings);
             string folderName = "__ProjectDecoratorSmoke_" + Guid.NewGuid().ToString("N");
@@ -60,8 +60,8 @@ namespace ProjectDecoratorValidation
                 CheckUserDecorationUndo(folderGuid, texture, assetGuid);
                 CheckRegionUndo(folderGuid);
                 CheckFolderInput(folderGuid);
-                Require(File.Exists("UserSettings/ProjectDecorator.asset"), "Settings file created");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset").Contains(childGuid), "Folder GUID serialized to personal settings");
+                Require(File.Exists("UserSettings/UnityDecorator/ProjectDecorator.Data.asset"), "Settings file created");
+                Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset").Contains(childGuid), "Folder GUID serialized to personal settings");
                 string movedPath = folderPath + "/Moved";
                 Require(string.IsNullOrEmpty(AssetDatabase.MoveAsset(folderPath + "/Child", movedPath)), "Fixture rename succeeds");
                 Require(AssetDatabase.GUIDToAssetPath(childGuid) == movedPath && Bookmarks()[1] == childGuid, "Bookmark follows folder rename");
@@ -117,30 +117,30 @@ namespace ProjectDecoratorValidation
             Color color = new Color32(103, 151, 233, 255);
             Call("Persist");
             string beforeJson = EditorJsonUtility.ToJson(settings);
-            string beforeFile = File.ReadAllText("UserSettings/ProjectDecorator.asset");
+            string beforeFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
             try
             {
                 PaletteCall(palette, "ApplyColor", folderGuid, (Color?)color);
                 Require(HasColor(folderGuid, color) && string.IsNullOrEmpty(IconKey(folderGuid)), "User color apply leaves icon unchanged");
                 string colorJson = EditorJsonUtility.ToJson(settings);
-                string colorFile = File.ReadAllText("UserSettings/ProjectDecorator.asset");
+                string colorFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
                 PaletteCall(palette, "ApplyIcon", folderGuid, texture);
                 Require(HasColor(folderGuid, color) && IconKey(folderGuid) == textureGuid, "User icon apply retains row color");
                 string bothJson = EditorJsonUtility.ToJson(settings);
-                string bothFile = File.ReadAllText("UserSettings/ProjectDecorator.asset");
+                string bothFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
 
                 Undo.PerformUndo();
                 Require(EditorJsonUtility.ToJson(settings) == colorJson && HasColor(folderGuid, color), "Undo icon restores prior color-only state");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset") == colorFile, "Undo icon persists restored personal settings");
+                Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == colorFile, "Undo icon persists restored personal settings");
                 Undo.PerformRedo();
                 Require(EditorJsonUtility.ToJson(settings) == bothJson && IconKey(folderGuid) == textureGuid, "Redo icon restores full decoration");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset") == bothFile, "Redo icon persists restored personal settings");
+                Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == bothFile, "Redo icon persists restored personal settings");
 
                 Undo.PerformUndo();
                 Undo.PerformUndo();
                 Require(EditorJsonUtility.ToJson(settings) == beforeJson && Call("GetDecoration", folderGuid) == null,
                     "Undo color independently restores original undecorated state");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset") == beforeFile,
+                Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == beforeFile,
                     "Undo color persists original settings without stale decoration cache");
                 Undo.PerformRedo();
                 Require(EditorJsonUtility.ToJson(settings) == colorJson && HasColor(folderGuid, color), "Redo color independently restores color-only state");
@@ -155,7 +155,7 @@ namespace ProjectDecoratorValidation
                 Require(!HasColor(folderGuid, color) && IconKey(folderGuid) == textureGuid, "Undo icon reset restores icon independently");
                 Undo.PerformUndo();
                 Require(EditorJsonUtility.ToJson(settings) == bothJson, "Undo color reset restores both selected values");
-                Require(File.ReadAllText("UserSettings/ProjectDecorator.asset") == bothFile, "Undo resets serialize the restored state");
+                Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == bothFile, "Undo resets serialize the restored state");
             }
             finally
             {
@@ -178,12 +178,12 @@ namespace ProjectDecoratorValidation
                 Call("Persist");
                 PaletteCall(palette, "ApplyColorRegion", folderGuid, (Color?)color, true);
                 Require(HasColor(folderGuid, color) && IsRegion(folderGuid), "Alt color stores a region on its folder");
-                string regionFile = File.ReadAllText("UserSettings/ProjectDecorator.asset");
+                string regionFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
                 Require(regionFile.Contains("colorRegion: 1"), "Region flag persists in personal settings");
                 Undo.PerformUndo();
                 Require(EditorJsonUtility.ToJson(settings) == beforeJson, "Undo region restores original settings");
                 Undo.PerformRedo();
-                Require(IsRegion(folderGuid) && File.ReadAllText("UserSettings/ProjectDecorator.asset") == regionFile,
+                Require(IsRegion(folderGuid) && File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == regionFile,
                     "Redo region restores both data and disk state");
 
                 PaletteCall(palette, "ApplyColor", folderGuid, (Color?)color);

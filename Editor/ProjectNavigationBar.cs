@@ -37,6 +37,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 return;
             EditorApplication.update += Scan;
             ProjectDecoratorSettings.Changed += Invalidate;
+            ProjectDecoratorData.Changed += Invalidate;
             EditorApplication.projectChanged += Invalidate;
             SettingsLocalization.LanguageChanged += Invalidate;
             AssemblyReloadEvents.beforeAssemblyReload += RemoveAll;

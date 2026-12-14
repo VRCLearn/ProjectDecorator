@@ -217,7 +217,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static Vector2 GetPaletteSize()
         {
-            ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            ProjectDecoratorData settings = ProjectDecoratorData.instance;
             var layout = new PaletteLayout(settings.PaletteColors.Count);
             return new Vector2(PaletteWidth, Mathf.Clamp(layout.Height, MinPaletteHeight, MaxPaletteHeight));
         }
@@ -352,7 +352,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Repaint();
             }
 
-            ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            ProjectDecoratorData settings = ProjectDecoratorData.instance;
             FolderDecoration decoration = settings.GetDecoration(targetGuid);
             Texture2D icon = ProjectDecorator.ResolveIcon(decoration?.icon) as Texture2D;
             Color? selectedColor = decoration != null && decoration.hasColor ? decoration.color : (Color?)null;
@@ -391,7 +391,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private void DrawColors(ProjectDecoratorSettings settings, Color? selectedColor, bool savedRegion, bool colorRegion,
+        private void DrawColors(ProjectDecoratorData settings, Color? selectedColor, bool savedRegion, bool colorRegion,
             ref RowPreview hovered)
         {
             EditorGUI.LabelField(new Rect(Left, 24f, 176f, 15f),
@@ -528,7 +528,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void AddPaletteColor(Color32 selected)
         {
-            ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            ProjectDecoratorData settings = ProjectDecoratorData.instance;
             int preset = Array.FindIndex(RowColors, entry => ((Color32)entry).Equals(selected));
             int saved = settings.PaletteColors.FindIndex(entry => ((Color32)entry).Equals(selected));
             Color color = preset >= 0 ? RowColors[preset] : saved >= 0 ? settings.PaletteColors[saved] : (Color)selected;
@@ -587,7 +587,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         internal static bool IsPresetColor(Color color) => Array.IndexOf(RowColors, color) >= 0;
 
-        internal static bool IsPaletteColor(ProjectDecoratorSettings settings, Color color)
+        internal static bool IsPaletteColor(ProjectDecoratorData settings, Color color)
         {
             return Array.IndexOf(RowColors, color) >= 0 || settings.PaletteColors.Contains(color);
         }
@@ -634,7 +634,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             return pointerInPalette && tile.Contains(pointerPosition + paletteScroll);
         }
 
-        private void HandleRemoveColorInput(Rect tile, ProjectDecoratorSettings settings, Color color)
+        private void HandleRemoveColorInput(Rect tile, ProjectDecoratorData settings, Color color)
         {
             Event evt = Event.current;
             if (evt.type != EventType.MouseDown || evt.button != 1 || !tile.Contains(evt.mousePosition))
@@ -654,7 +654,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             Repaint();
         }
 
-        private void ConfirmRemoveColor(ProjectDecoratorSettings settings, Color color)
+        private void ConfirmRemoveColor(ProjectDecoratorData settings, Color color)
         {
             if (this == null)
             {
@@ -677,7 +677,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private static void RemovePaletteColor(ProjectDecoratorSettings settings, Color color)
+        private static void RemovePaletteColor(ProjectDecoratorData settings, Color color)
         {
             Undo.IncrementCurrentGroup();
             Undo.RegisterCompleteObjectUndo(settings, SettingsLocalization.Text("Remove from Palette"));
@@ -1008,7 +1008,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 return false;
             }
 
-            return ProjectDecoratorSettings.TryGetAssetGuid(texture, out _);
+            return ProjectDecoratorData.TryGetAssetGuid(texture, out _);
         }
 
         private static void ApplyColor(string target, Color? color)
@@ -1020,7 +1020,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             if (!IsEditable(target))
                 return;
-            ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            ProjectDecoratorData settings = ProjectDecoratorData.instance;
             FolderDecoration existing = settings.GetDecoration(target);
             bool hasColor = existing != null && existing.hasColor;
             bool existingRegion = existing != null && existing.colorRegion;
@@ -1040,7 +1040,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             string key = string.Empty;
             if (texture != null)
             {
-                if (ProjectDecoratorSettings.TryGetAssetGuid(texture, out string guid))
+                if (ProjectDecoratorData.TryGetAssetGuid(texture, out string guid))
                     key = guid;
                 else
                 {
@@ -1054,7 +1054,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     }
                 }
             }
-            ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
+            ProjectDecoratorData settings = ProjectDecoratorData.instance;
             Undo.IncrementCurrentGroup();
             Undo.RegisterCompleteObjectUndo(settings, SettingsLocalization.Text("Folder Icon"));
             settings.SetIcon(target, key);

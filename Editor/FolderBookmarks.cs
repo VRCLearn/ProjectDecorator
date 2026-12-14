@@ -38,7 +38,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         [MenuItem("Assets/ProjectDecorator/Bookmark Folder", priority = 2000)]
         private static void BookmarkSelection()
         {
-            var settings = ProjectDecoratorSettings.instance;
+            var settings = ProjectDecoratorData.instance;
             settings.InsertBookmarks(Folders(Selection.objects), settings.FolderBookmarks.Count);
         }
 
@@ -48,7 +48,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (!ProjectDecoratorSettings.instance.navigationEnabled)
                 return false;
             foreach (string guid in Folders(Selection.objects))
-                if (!ProjectDecoratorSettings.instance.FolderBookmarks.Contains(guid))
+                if (!ProjectDecoratorData.instance.FolderBookmarks.Contains(guid))
                     return true;
             return false;
         }
@@ -56,7 +56,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static IEnumerable<string> Folders(Object[] assets)
         {
             foreach (Object asset in assets)
-                if (ProjectDecoratorSettings.TryGetFolderGuid(asset, out string guid))
+                if (ProjectDecoratorData.TryGetFolderGuid(asset, out string guid))
                     yield return guid;
         }
 
@@ -72,7 +72,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 padding = new RectOffset()
             };
             entries.Clear();
-            foreach (string guid in ProjectDecoratorSettings.instance.FolderBookmarks)
+            foreach (string guid in ProjectDecoratorData.instance.FolderBookmarks)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 bool missing = !AssetDatabase.IsValidFolder(path);
@@ -133,7 +133,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     (evt.type == EventType.KeyDown && evt.keyCode == KeyCode.Escape))
                 {
                     if (evt.type == EventType.MouseUp && dragGap >= 0)
-                        ProjectDecoratorSettings.instance.MoveBookmark(pressed, gap);
+                        ProjectDecoratorData.instance.MoveBookmark(pressed, gap);
                     GUIUtility.hotControl = 0;
                     pressed = null;
                     reordering = false;
@@ -163,8 +163,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (active || rect.Contains(Event.current.mousePosition))
                 ProjectNavigationBar.Highlight(rect, active);
             var icon = new Rect(rect.x + 6, rect.center.y - 8, 16, 16);
-            var settings = ProjectDecoratorSettings.instance;
-            bool decorate = settings.decorationsEnabled && !entry.missing;
+            var settings = ProjectDecoratorData.instance;
+            bool decorate = ProjectDecoratorSettings.instance.decorationsEnabled && !entry.missing;
             FolderDecoration decoration = decorate ? settings.GetDecoration(entry.guid) : null;
             var preview = decorate ? FolderDecorationPopup.GetRowPreview(entry.guid) : default;
             Color previous = GUI.color;
@@ -200,13 +200,13 @@ namespace VRCLearn.ProjectDecorator.Editor
                     }
                     menu.AddSeparator(string.Empty);
                 }
-                menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => ProjectDecoratorSettings.instance.RemoveBookmark(entry.guid));
+                menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => ProjectDecoratorData.instance.RemoveBookmark(entry.guid));
                 menu.ShowAsContext();
                 evt.Use();
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 2)
             {
-                ProjectDecoratorSettings.instance.RemoveBookmark(entry.guid);
+                ProjectDecoratorData.instance.RemoveBookmark(entry.guid);
                 evt.Use();
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 0)
@@ -244,7 +244,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             dragGap = -1;
             if (!area.Contains(evt.mousePosition))
                 return;
-            var settings = ProjectDecoratorSettings.instance;
+            var settings = ProjectDecoratorData.instance;
             var guids = new List<string>();
             foreach (string guid in Folders(DragAndDrop.objectReferences))
                 if (!settings.FolderBookmarks.Contains(guid))
@@ -353,7 +353,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     }
                     if (ProjectNavigationBar.Button(new Rect(row.xMax, row.y, 22, 22), SettingsLocalization.Content("×", "Remove Bookmark")))
                     {
-                        ProjectDecoratorSettings.instance.RemoveBookmark(entry.guid);
+                        ProjectDecoratorData.instance.RemoveBookmark(entry.guid);
                         Repaint();
                     }
                 }

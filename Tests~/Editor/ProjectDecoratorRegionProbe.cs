@@ -70,7 +70,9 @@ public static class ProjectRegionProbe
     private static readonly Dictionary<string, Observation> Rows = new Dictionary<string, Observation>();
     private static EditorWindow browser, inspectorHost;
     private static Type browserType, settingsType;
-    private static Object settings;
+    private static Object settings, personal;
+    private static Type dataType;
+    private static string originalData;
     private static string originalSettings;
     private static Dictionary<string, Observation> baselineRows;
     private static Texture2D native;
@@ -105,6 +107,9 @@ public static class ProjectRegionProbe
             settingsType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings, VRCLearn.ProjectDecorator.Editor", true);
             settings = (Object)settingsType.GetProperty("instance", Any).GetValue(null);
             originalSettings = EditorJsonUtility.ToJson(settings);
+            dataType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorData, VRCLearn.ProjectDecorator.Editor", true);
+            personal = (Object)dataType.GetProperty("instance", Any).GetValue(null);
+            originalData = EditorJsonUtility.ToJson(personal);
             PrepareFixtures();
             SetEnabled(false);
             Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(Root);
@@ -143,8 +148,8 @@ public static class ProjectRegionProbe
             AssetDatabase.CreateAsset(badge, badgePath);
         }
         string badgeGuid = AssetDatabase.AssetPathToGUID(badgePath);
-        ((IList)settingsType.GetField("decorations", Any).GetValue(settings)).Clear();
-        settingsType.GetField("lookup", Any).SetValue(settings, null);
+        ((IList)dataType.GetField("decorations", Any).GetValue(personal)).Clear();
+        dataType.GetField("lookup", Any).SetValue(personal, null);
         SetColor(Region, Blue, true);
         SetColor(Own, Red, false);
         SetColor(Nested, Green, true);
@@ -159,9 +164,9 @@ public static class ProjectRegionProbe
     {
         string guid = AssetDatabase.AssetPathToGUID(path);
         if (string.IsNullOrEmpty(guid)) throw new InvalidOperationException("Missing fixture GUID: " + path);
-        MethodInfo method = settingsType.GetMethod("SetColorRegion", Any);
+        MethodInfo method = dataType.GetMethod("SetColorRegion", Any);
         if (method == null) throw new MissingMethodException("The frozen SetColorRegion(guid, color, region) contract is required.");
-        method.Invoke(settings, new object[] {guid, (Color?)color, region});
+        method.Invoke(personal, new object[] {guid, (Color?)color, region});
     }
     private static void SetEnabled(bool enabled)
     {
@@ -517,7 +522,9 @@ public static class ProjectRegionProbe
         if (settings != null && originalSettings != null)
         {
             EditorJsonUtility.FromJsonOverwrite(originalSettings, settings);
-            settingsType.GetField("lookup", Any).SetValue(settings, null);
+            EditorJsonUtility.FromJsonOverwrite(originalData, personal);
+            dataType.GetField("lookup", Any).SetValue(personal, null);
+            dataType.GetMethod("Persist", Any).Invoke(personal, null);
             settingsType.GetMethod("Persist", Any).Invoke(settings, null);
         }
         Application.logMessageReceived -= OnLog;

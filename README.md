@@ -56,7 +56,7 @@ Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences >
 
 The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The selection applies to all installed UnityDecorator tools that share the preference.
 
-Settings and bookmarks stay in **`UserSettings/ProjectDecorator.asset`**, separately for each Unity project and user checkout. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete this file.
+Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.Settings.asset`. Folder bookmarks, colors, icons and palette swatches are saved separately in `UserSettings/UnityDecorator/ProjectDecorator.Data.asset`. Restoring preferences leaves personal data intact. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete these files.
 
 Saved colors tint the native folder icon in content views and the background in the tree; saved icons appear as corner badges. Existing colors default to own-folder mode. Earlier saved colors remain available as custom palette swatches.
 

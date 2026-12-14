@@ -2,6 +2,7 @@
 
 ## [1.0.0] - 2026-12-14
 
+- Store preferences separately from folder bookmarks, icons, colors and palettes under `UserSettings/UnityDecorator/`.
 - Share the language preference with other UnityDecorator tools. The initial selection is Auto.
 - Find settings, language selection and the restore command under **Tools → UnityDecorator → ProjectDecorator**. The menu keeps a consistent position alongside the other decorators.
 - Use the new General and Visual tabs to control navigation, folder decorations and tree guides. The page adapts to narrow Preferences windows.

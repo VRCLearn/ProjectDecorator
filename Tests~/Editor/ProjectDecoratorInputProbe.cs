@@ -236,7 +236,7 @@ public static class ProjectInputProbe
         EditorApplication.projectWindowItemOnGUI -= GuidCallback;
         if (exception != null) Errors.Add(exception.ToString()); ClosePalette();
         if (browser != null) browser.Close(); if (inspector != null) inspector.Close();
-        if (settings != null && settingsJson != null) { EditorJsonUtility.FromJsonOverwrite(settingsJson, settings); settingsType.GetField("lookup", Any).SetValue(settings, null); settingsType.GetMethod("Persist", Any).Invoke(settings, null); }
+        if (settings != null && settingsJson != null) { EditorJsonUtility.FromJsonOverwrite(settingsJson, settings); settingsType.GetMethod("Persist", Any).Invoke(settings, null); }
         Application.logMessageReceived -= OnLog;
         Directory.CreateDirectory("Logs/ProjectInput");
         bool passed = Errors.Count == 0 && Results.Count != 0 && Results.All(result => result.passed);

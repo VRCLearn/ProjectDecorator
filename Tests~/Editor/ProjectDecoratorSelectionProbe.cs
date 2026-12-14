@@ -38,7 +38,9 @@ public static class ProjectSelectionProbe
     private static double next, readyDeadline;
     private static Texture2D native;
     private static Dictionary<string, Row> baselineRows;
-    private static byte[] hdFile, projectFile;
+    private static byte[] hdFile, projectFile, hdDataFile, projectDataFile;
+    private static Object hdData, projectData;
+    private static string hdDataJson, projectDataJson;
     private static bool filesCaptured, referenceReady;
     private static object Read(object target, string name) { PropertyInfo property = target.GetType().GetProperty(name, Any); return property != null ? property.GetValue(target) : target.GetType().GetField(name, Any).GetValue(target); }
     private static object Call(object target, string name, params object[] args) => target.GetType().GetMethods(Any).First(method => method.Name == name && method.GetParameters().Length == args.Length).Invoke(target, args);
@@ -55,15 +57,21 @@ public static class ProjectSelectionProbe
         try
         {
             if (!File.Exists("ProjectSettings/StyleParity.enabled")) throw new InvalidOperationException("Disposable marked project required.");
-            hdFile = File.Exists("UserSettings/HierarchyDecorator.asset") ? File.ReadAllBytes("UserSettings/HierarchyDecorator.asset") : null;
-            projectFile = File.Exists("UserSettings/ProjectDecorator.asset") ? File.ReadAllBytes("UserSettings/ProjectDecorator.asset") : null;
+            hdFile = File.Exists("UserSettings/UnityDecorator/HierarchyDecorator.Settings.asset") ? File.ReadAllBytes("UserSettings/UnityDecorator/HierarchyDecorator.Settings.asset") : null;
+            hdDataFile = File.Exists("UserSettings/UnityDecorator/HierarchyDecorator.Data.asset") ? File.ReadAllBytes("UserSettings/UnityDecorator/HierarchyDecorator.Data.asset") : null;
+            projectFile = File.Exists("UserSettings/UnityDecorator/ProjectDecorator.Settings.asset") ? File.ReadAllBytes("UserSettings/UnityDecorator/ProjectDecorator.Settings.asset") : null;
+            projectDataFile = File.Exists("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") ? File.ReadAllBytes("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") : null;
             filesCaptured = true;
             output = Path.GetFullPath("Logs/ProjectSelection"); Directory.CreateDirectory(output); Application.logMessageReceived += OnLog;
             projectType = Find("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings", "VRCLearn.ProjectDecorator.Editor");
             projectSettings = (Object)projectType.GetProperty("instance", Any).GetValue(null); projectJson = EditorJsonUtility.ToJson(projectSettings);
             hdOwnerType = Find("VRCLearn.HierarchyDecorator.Editor.HierarchyPreferences", "VRCLearn.HierarchyDecorator.Editor");
             hdSettings = (Object)hdOwnerType.GetProperty("instance", Any).GetValue(null); hdJson = EditorJsonUtility.ToJson(hdSettings);
-            hdColors = Read(hdSettings, "RowColors");
+            hdData = (Object)Find("VRCLearn.HierarchyDecorator.Editor.HierarchyDecoratorData", "VRCLearn.HierarchyDecorator.Editor").GetProperty("instance", Any).GetValue(null);
+            projectData = (Object)Find("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorData", "VRCLearn.ProjectDecorator.Editor").GetProperty("instance", Any).GetValue(null);
+            hdDataJson = EditorJsonUtility.ToJson(hdData);
+            projectDataJson = EditorJsonUtility.ToJson(projectData);
+            hdColors = Read(hdData, "RowColors");
             object options = Read(hdSettings, "options");
             foreach (string flag in new[] {"active", "tags", "layers", "components", "lines"})
                 options.GetType().GetField(flag, Any).SetValue(options, false);
@@ -102,7 +110,7 @@ public static class ProjectSelectionProbe
         {
             Color? color = enabled ? node.color : null;
             hdColors.GetType().GetMethod("SetColor", Any).Invoke(hdColors, new object[] {node.gameObject, color, node.region});
-            projectType.GetMethod("SetColorRegion", Any).Invoke(projectSettings, new object[] {AssetDatabase.AssetPathToGUID(node.path), color, node.region});
+            projectData.GetType().GetMethod("SetColorRegion", Any).Invoke(projectData, new object[] {AssetDatabase.AssetPathToGUID(node.path), color, node.region});
         }
     }
     private static void Configure(Job job)
@@ -144,7 +152,7 @@ public static class ProjectSelectionProbe
         {
             object[] args = {node.gameObject, default(Color), false};
             bool found = (bool)hdColors.GetType().GetMethod("TryGetColor", Any).Invoke(hdColors, args);
-            bool paletteColor = (bool)palette.GetMethod("IsPaletteColor", Any).Invoke(null, new object[] {hdSettings, node.color.Value});
+            bool paletteColor = (bool)palette.GetMethod("IsPaletteColor", Any).Invoke(null, new object[] {hdData, node.color.Value});
             Diagnostics.Add("HD " + node.path + ": TryGetColor=" + found + " color=" + args[1] + " region=" + args[2] + "; palette=" + paletteColor + "; scene=" + node.gameObject.scene.path + "; flags=" + node.gameObject.hideFlags + "; icon=" + EditorGUIUtility.GetIconForObject(node.gameObject)?.name);
             Require(found && paletteColor && !string.IsNullOrEmpty(node.gameObject.scene.path) && node.gameObject.hideFlags == HideFlags.None, "HD reference fixture is not renderable.");
         }
@@ -297,13 +305,21 @@ public static class ProjectSelectionProbe
     {
         EditorApplication.update-=Tick;EditorApplication.hierarchyWindowItemOnGUI-=ObserveHierarchy;EditorApplication.projectWindowItemInstanceOnGUI-=ObserveProject;
         if(error!=null)Errors.Add(error.ToString());EndRename();foreach(EditorWindow window in new[]{project,hierarchy,inspector})if(window!=null)window.Close();if(native!=null)Object.DestroyImmediate(native);
-        if(projectSettings!=null&&projectJson!=null){EditorJsonUtility.FromJsonOverwrite(projectJson,projectSettings);projectType.GetField("lookup",Any).SetValue(projectSettings,null);projectType.GetMethod("Persist",Any).Invoke(projectSettings,null);}
+        if (projectData != null && projectDataJson != null)
+        {
+            EditorJsonUtility.FromJsonOverwrite(projectDataJson, projectData);
+            projectData.GetType().GetField("lookup", Any).SetValue(projectData, null);
+        }
+        if (hdData != null && hdDataJson != null) EditorJsonUtility.FromJsonOverwrite(hdDataJson, hdData);
+        if(projectSettings!=null&&projectJson!=null){EditorJsonUtility.FromJsonOverwrite(projectJson,projectSettings);projectType.GetMethod("Persist",Any).Invoke(projectSettings,null);}
         if(hdSettings!=null&&hdJson!=null){EditorJsonUtility.FromJsonOverwrite(hdJson,hdSettings);hdOwnerType.GetMethod("Persist",Any).Invoke(hdSettings,null);}
         if(filesCaptured)
         {
-            RestoreFile("UserSettings/HierarchyDecorator.asset",hdFile); RestoreFile("UserSettings/ProjectDecorator.asset",projectFile);
+            RestoreFile("UserSettings/UnityDecorator/HierarchyDecorator.Data.asset", hdDataFile);
+            RestoreFile("UserSettings/UnityDecorator/ProjectDecorator.Data.asset", projectDataFile);
+            RestoreFile("UserSettings/UnityDecorator/HierarchyDecorator.Settings.asset",hdFile); RestoreFile("UserSettings/UnityDecorator/ProjectDecorator.Settings.asset",projectFile);
             if(hdSettings!=null)EditorUtility.ClearDirty(hdSettings);if(projectSettings!=null)EditorUtility.ClearDirty(projectSettings);
-            Diagnostics.Add("Restored both original project-local UserSettings files byte-for-byte after restoring Settings JSON; no source package Settings asset was written.");
+            Diagnostics.Add("Restored all four original project-local UserSettings files byte-for-byte after restoring Settings JSON; no source package Settings asset was written.");
         }
         Application.logMessageReceived-=OnLog;if(output==null)output=Path.GetFullPath("Logs/ProjectSelection");Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output,"selection.json"),JsonUtility.ToJson(new Report{version=Application.unityVersion,generatedAt=DateTimeOffset.Now.ToString("o"),passed=Errors.Count==0,cases=Results.ToArray(),errors=Errors.ToArray(),diagnostics=Diagnostics.ToArray()},true));
