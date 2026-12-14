@@ -52,9 +52,9 @@ The following settings start disabled.
 
 ## Settings and data
 
-Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **Preferences > ProjectDecorator**. The General tab controls bookmarks and shortcuts. The Visual tab controls folder artwork, grid labels and tree lines. Use the header to change language or open the repository. Restoring defaults keeps saved decorations, custom colors and bookmarks.
+Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **UnityDecorator > ProjectDecorator** in the Preferences window. The General tab controls bookmarks and shortcuts. The Visual tab controls folder artwork, grid labels and tree lines. Use the header to open the repository. Restoring defaults keeps saved decorations, custom colors and bookmarks.
 
-The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The selection applies to all installed UnityDecorator tools that share the preference.
+Select the **UnityDecorator** parent in Preferences to set the shared language, see installed versions, open a tool’s settings or visit VRCLearn on GitHub. The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The selection applies to all installed UnityDecorator tools that share the preference.
 
 Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.Settings.asset`. Folder bookmarks, colors, icons and palette swatches are saved separately in `UserSettings/UnityDecorator/ProjectDecorator.Data.asset`. Restoring preferences leaves personal data intact. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete these files.
 

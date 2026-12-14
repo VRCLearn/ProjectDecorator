@@ -2,6 +2,7 @@
 
 ## [1.0.0] - 2026-12-14
 
+- Add a shared UnityDecorator home page in Preferences for language selection, installed versions, settings shortcuts and the VRCLearn GitHub link.
 - Store preferences separately from folder bookmarks, icons, colors and palettes under `UserSettings/UnityDecorator/`.
 - Share the language preference with other UnityDecorator tools. The initial selection is Auto.
 - Find settings, language selection and the restore command under **Tools → UnityDecorator → ProjectDecorator**. The menu keeps a consistent position alongside the other decorators.
