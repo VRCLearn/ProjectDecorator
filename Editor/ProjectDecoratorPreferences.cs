@@ -12,7 +12,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private const string Path = "UnityDecorator/" + Name;
         // Unity may derive the parent priority from any child. Reserve 10–29 for
         // Hierarchy, 30–49 for Inspector, 50–69 for Project and 70–89 for Animation.
-        private const int Order = 50;
+        private const int Order = 23;
         private static readonly DecoratorPanel Panel = new DecoratorPanel(Name,
             UnityDecoratorHome.Project, "General", "Visual");
 
@@ -56,7 +56,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 s.Persist();
         }
 
-        [MenuItem(Root + "Restore Default Settings…", false, Order + 18)]
+        [MenuItem(Root + "Restore Default Settings…", false, Order + 7)]
         private static void Restore()
         {
             if (EditorUtility.DisplayDialog(Text("Restore Default Settings"), Text("Restore the default Project settings?"),
