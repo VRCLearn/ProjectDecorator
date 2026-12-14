@@ -84,7 +84,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             public PaletteLayout(int colorCount)
             {
                 iconHeaderY = ColorTilesY + RowCount(1 + RowColors.Length + colorCount) * TileStep;
-                hintY = iconHeaderY + 20f + IconGroups.Length * TileStep;
+                int extraRows = Mathf.CeilToInt(SharedPalette.Icons.Count / (float)PaletteColumns);
+                hintY = iconHeaderY + 20f + (IconGroups.Length + extraRows) * TileStep;
             }
         }
 
@@ -217,8 +218,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static Vector2 GetPaletteSize()
         {
-            ProjectDecoratorData settings = ProjectDecoratorData.instance;
-            var layout = new PaletteLayout(settings.PaletteColors.Count);
+            var layout = new PaletteLayout(SharedPalette.Colors.Count);
             return new Vector2(PaletteWidth, Mathf.Clamp(layout.Height, MinPaletteHeight, MaxPaletteHeight));
         }
 
@@ -356,7 +356,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             FolderDecoration decoration = settings.GetDecoration(targetGuid);
             Texture2D icon = ProjectDecorator.ResolveIcon(decoration?.icon) as Texture2D;
             Color? selectedColor = decoration != null && decoration.hasColor ? decoration.color : (Color?)null;
-            var layout = new PaletteLayout(settings.PaletteColors.Count);
+            var layout = new PaletteLayout(SharedPalette.Colors.Count);
             RowPreview hovered = default;
 
             paletteScroll = GUI.BeginScrollView(new Rect(0f, 0f, position.width, position.height), paletteScroll,
@@ -367,7 +367,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     new GUIContent(GetFolderName(targetGuid), GetFolderName(targetGuid)), EditorStyles.boldLabel);
 
                 bool savedRegion = decoration != null && decoration.hasColor && decoration.colorRegion;
-                DrawColors(settings, selectedColor, savedRegion, evt.alt, ref hovered);
+                DrawColors(selectedColor, savedRegion, evt.alt, ref hovered);
                 DrawIcons(icon, layout, ref hovered);
                 hovered.ColorRegion = hovered.Color.HasValue && pointerUsesAlt;
                 EditorGUI.LabelField(new Rect(Left, layout.hintY, 232f, 15f),
@@ -391,14 +391,14 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private void DrawColors(ProjectDecoratorData settings, Color? selectedColor, bool savedRegion, bool colorRegion,
+        private void DrawColors(Color? selectedColor, bool savedRegion, bool colorRegion,
             ref RowPreview hovered)
         {
             EditorGUI.LabelField(new Rect(Left, 24f, 176f, 15f),
                 SettingsLocalization.Content("Folder Color"), EditorStyles.miniBoldLabel);
             if (DrawActionTile(IconTile(224f, 22f), addArtwork, "Add Color…"))
             {
-                Color initial = IsPaletteColor(settings, settings.PaletteColor) ? settings.PaletteColor : RowColors[0];
+                Color initial = IsPaletteColor(SharedPalette.LastColor) ? SharedPalette.LastColor : RowColors[0];
                 OpenColorPicker(initial);
             }
 
@@ -414,11 +414,11 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
 
             Rect? savedRegionTile = null;
-            int colorCount = RowColors.Length + settings.PaletteColors.Count;
+            int colorCount = RowColors.Length + SharedPalette.Colors.Count;
             for (int i = 0; i < colorCount; i++)
             {
                 bool custom = i >= RowColors.Length;
-                Color color = custom ? settings.PaletteColors[i - RowColors.Length] : RowColors[i];
+                Color color = custom ? SharedPalette.Colors[i - RowColors.Length] : RowColors[i];
                 Rect tile = PaletteTile(i + 1, ColorTilesY);
                 bool previewing = CanPreview(tile);
                 if (previewing)
@@ -428,7 +428,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 }
                 if (custom)
                 {
-                    HandleRemoveColorInput(tile, settings, color);
+                    HandleRemoveColorInput(tile, color);
                 }
 
                 bool selected = selectedColor.HasValue && selectedColor.Value.Equals(color);
@@ -528,16 +528,19 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void AddPaletteColor(Color32 selected)
         {
-            ProjectDecoratorData settings = ProjectDecoratorData.instance;
+            var colors = SharedPalette.Colors;
             int preset = Array.FindIndex(RowColors, entry => ((Color32)entry).Equals(selected));
-            int saved = settings.PaletteColors.FindIndex(entry => ((Color32)entry).Equals(selected));
-            Color color = preset >= 0 ? RowColors[preset] : saved >= 0 ? settings.PaletteColors[saved] : (Color)selected;
+            int saved = colors.FindIndex(entry => ((Color32)entry).Equals(selected));
+            bool isNew = preset < 0 && saved < 0;
+            Color color = preset >= 0 ? RowColors[preset] : saved >= 0 ? colors[saved] : (Color)selected;
+            if (!isNew && color.Equals(SharedPalette.LastColor))
+                return;
+
             Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(settings, SettingsLocalization.Text("Add Color…"));
-            if (preset < 0 && saved < 0)
-                settings.PaletteColors.Add(color);
-            settings.PaletteColor = color;
-            settings.Persist();
+            Undo.RegisterCompleteObjectUndo(SharedPalette.Owner, SettingsLocalization.Text("Add Color…"));
+            if (isNew)
+                colors.Add(color);
+            SharedPalette.SaveChanges(color);
         }
 
         private void DrawIcons(Texture2D current, PaletteLayout layout, ref RowPreview hovered)
@@ -568,6 +571,31 @@ namespace VRCLearn.ProjectDecorator.Editor
                 LoadSymbols();
             }
 
+            var custom = SharedPalette.Icons;
+            for (int i = 0; i < custom.Count; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(custom[i]);
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                Rect tile = PaletteTile(i, iconTilesY + IconGroups.Length * TileStep);
+                if (Event.current.type == EventType.ContextClick && tile.Contains(Event.current.mousePosition))
+                {
+                    SharedPalette.RemoveIcon(i);
+                    Event.current.Use();
+                    RequestClose();
+                    break;
+                }
+                if (texture != null && CanPreview(tile))
+                {
+                    hovered.HasIcon = true;
+                    hovered.Icon = texture;
+                }
+                if (DrawIconTile(tile, texture != null ? texture : resetArtwork, texture != null && texture == current,
+                    new GUIContent(string.Empty, path)) && texture != null)
+                {
+                    ApplyIcon(targetGuid, texture);
+                    RequestClose();
+                }
+            }
             foreach (Symbol symbol in symbols)
             {
                 Rect tile = symbol.tile;
@@ -587,9 +615,9 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         internal static bool IsPresetColor(Color color) => Array.IndexOf(RowColors, color) >= 0;
 
-        internal static bool IsPaletteColor(ProjectDecoratorData settings, Color color)
+        internal static bool IsPaletteColor(Color color)
         {
-            return Array.IndexOf(RowColors, color) >= 0 || settings.PaletteColors.Contains(color);
+            return Array.IndexOf(RowColors, color) >= 0 || SharedPalette.Colors.Contains(color);
         }
 
         private void LoadSymbols()
@@ -634,7 +662,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             return pointerInPalette && tile.Contains(pointerPosition + paletteScroll);
         }
 
-        private void HandleRemoveColorInput(Rect tile, ProjectDecoratorData settings, Color color)
+        private void HandleRemoveColorInput(Rect tile, Color color)
         {
             Event evt = Event.current;
             if (evt.type != EventType.MouseDown || evt.button != 1 || !tile.Contains(evt.mousePosition))
@@ -649,12 +677,12 @@ namespace VRCLearn.ProjectDecorator.Editor
             float x = Mathf.Clamp(point.x, 0f, Mathf.Max(0f, position.width - size.x));
             float y = Mathf.Clamp(point.y + 4f, 0f, Mathf.Max(0f, position.height - size.y));
             removeMenuRect = new Rect(new Vector2(x, y), size);
-            removePaletteOption = () => ConfirmRemoveColor(settings, color);
+            removePaletteOption = () => ConfirmRemoveColor(color);
             evt.Use();
             Repaint();
         }
 
-        private void ConfirmRemoveColor(ProjectDecoratorData settings, Color color)
+        private void ConfirmRemoveColor(Color color)
         {
             if (this == null)
             {
@@ -664,11 +692,11 @@ namespace VRCLearn.ProjectDecorator.Editor
             choosingPaletteItem = true;
             try
             {
-                string message = SettingsLocalization.Text("Remove this color and clear all folder and tree region colors that use it in this project?");
+                string message = SettingsLocalization.Text("Remove this swatch from the shared palette? Existing colors will be kept.");
                 if (EditorUtility.DisplayDialog(SettingsLocalization.Text("Remove from Palette"),
                     message, SettingsLocalization.Text("Remove"), SettingsLocalization.Text("Cancel")))
                 {
-                    RemovePaletteColor(settings, color);
+                    RemovePaletteColor(color);
                 }
             }
             finally
@@ -677,11 +705,14 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private static void RemovePaletteColor(ProjectDecoratorData settings, Color color)
+        private static void RemovePaletteColor(Color color)
         {
+            if (!SharedPalette.Colors.Contains(color))
+                return;
             Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(settings, SettingsLocalization.Text("Remove from Palette"));
-            settings.RemovePaletteColor(color);
+            Undo.RegisterCompleteObjectUndo(SharedPalette.Owner, SettingsLocalization.Text("Remove from Palette"));
+            SharedPalette.Colors.Remove(color);
+            SharedPalette.SaveChanges(SharedPalette.LastColor.Equals(color) ? RowColors[0] : SharedPalette.LastColor);
         }
 
         private void HandleRemoveMenuInput(Event evt)
@@ -957,6 +988,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 if (selection is Texture2D texture && IsEditable(target) && IsProjectTexture(texture))
                 {
+                    string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture));
+                    SharedPalette.AddIcon(guid, SettingsLocalization.Text("Folder Icon"));
                     ApplyIcon(target, texture);
                     RequestClose();
                 }

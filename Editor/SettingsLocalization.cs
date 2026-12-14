@@ -90,7 +90,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             { "No matching folders", new[] { "一致するフォルダーはありません", "일치하는 폴더가 없습니다", "沒有符合的資料夾", "没有匹配的文件夹" } },
             { "Hold Alt to color the tree region", new[] { "Alt を押してツリー範囲に色を付ける", "Alt 키로 트리 영역에 색 지정", "按住 Alt 為樹狀區域著色", "按住 Alt 为树状区域着色" } },
             { "Coloring the folder tree region", new[] { "フォルダーツリー範囲に色を付ける", "폴더 트리 영역에 색 지정", "為資料夾樹狀區域著色", "为文件夹树状区域着色" } },
-            { "Remove this color and clear all folder and tree region colors that use it in this project?", new[] { "この色を削除し、このプロジェクトで使用されているフォルダーとツリー範囲の色をクリアしますか？", "이 색을 제거하고 프로젝트에서 이 색을 쓰는 모든 폴더와 트리 영역 색을 지울까요?", "要移除此色彩，並清除專案中所有使用它的資料夾及樹狀區域色彩嗎？", "要移除此颜色，并清除项目中所有使用它的文件夹和树状区域颜色吗？" } },
+            { "Remove this swatch from the shared palette? Existing colors will be kept.", new[] { "共有パレットからこの色を削除しますか？適用済みの色は保持されます。", "공유 팔레트에서 이 색상을 제거할까요? 적용된 색상은 유지됩니다.", "要從共用調色盤移除此色塊嗎？已套用的顏色會保留。", "要从共享调色板移除此色块吗？已应用的颜色会保留。" } },
         };
 
         private static readonly Dictionary<string, GUIContent> Contents = new Dictionary<string, GUIContent>();

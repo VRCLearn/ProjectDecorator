@@ -22,8 +22,8 @@ Alternatively copy the `Editor` folder and its `.meta` file into `Assets/VRCLear
 - **Folder Color** offers eight built-in swatches. In the content list, thumbnails and bookmarks, it tints the native folder icon. Only the Project tree paints row backgrounds. Hover over a swatch to preview; click to apply and close the palette.
 - **Folder Icon** uses the same grouped icon tiles. In every view, including the Project tree, the chosen icon is a small badge at the bottom-right of the native folder icon. The folder silhouette stays visible.
 - The first tile in each group resets its color or icon independently. Undo/Redo restores each change and its saved personal settings.
-- The **+** beside Folder Color opens Unity's color picker. Closing it registers a custom swatch; then click the swatch to apply it. Right-click a custom swatch to remove it, with confirmation before clearing matching folder rows.
-- The **+** beside Folder Icon opens Unity's texture picker. Choosing a project texture applies it and closes the palette. Cancelling returns to the palette. Escape and clicking outside dismiss it.
+- The **+** beside Folder Color opens Unity's color picker. Closing it registers a custom swatch; then click the swatch to apply it.
+- The **+** beside Folder Icon opens Unity's texture picker. Choosing a project texture adds it to the shared palette, applies it and closes the palette. Cancelling returns to the palette. Escape and clicking outside dismiss it.
 - **Hold Alt while choosing a color** to color the folder's tree region. The tree shows a softer background on descendants; the nearest colored region wins, and an explicit color on a child overrides its own row. Ancestor regions remain continuous through the indentation; nested regions retain the outer region bands. Region inheritance does not color other content tiles or bookmarks. A normal color choice switches that folder back to its own-color mode.
 - **Selected tree rows** retain their own color and ancestor region bands. Both modes keep Unity's focused and unfocused selections visible. Alternating backgrounds add subtle stripes beneath the folder color. Rename fields keep Unity's native drawing.
 - Optional alternating backgrounds apply to tree rows only. Folder icon color and corner badges also appear in bookmarks.
@@ -56,9 +56,11 @@ Open **Tools > UnityDecorator > ProjectDecorator > Settings** or **UnityDecorato
 
 Select the **UnityDecorator** parent in Preferences to set the shared language, see installed versions, open a tool’s settings or visit VRCLearn on GitHub. The language selector has **Auto**, **English**, **日本語**, **한국어**, **繁體中文** and **简体中文**. Auto follows the operating system, using English when its language is not supported. The selection applies to all installed UnityDecorator tools that share the preference.
 
-Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.Settings.asset`. Folder bookmarks, colors, icons and palette swatches are saved separately in `UserSettings/UnityDecorator/ProjectDecorator.Data.asset`. Restoring preferences leaves personal data intact. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete these files.
+HierarchyDecorator and ProjectDecorator share custom swatches, the last picker color and project texture GUIDs in `UserSettings/UnityDecorator/UnityDecorator.Palette.json`. Either package works on its own. Right-click a custom swatch or icon to remove it from both palettes. Applied colors and icons stay in place.
 
-Saved colors tint the native folder icon in content views and the background in the tree; saved icons appear as corner badges. Existing colors default to own-folder mode. Earlier saved colors remain available as custom palette swatches.
+Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.Settings.asset`. Folder bookmarks, colors and icons are saved separately in `UserSettings/UnityDecorator/ProjectDecorator.Data.asset`. Restoring preferences leaves personal data intact. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete these files.
+
+Saved colors tint the native folder icon in content views and the background in the tree; saved icons appear as corner badges. Existing colors default to own-folder mode.
 
 ## Validation
 

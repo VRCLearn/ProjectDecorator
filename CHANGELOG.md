@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Share custom colors, the last picker color and project icons between HierarchyDecorator and ProjectDecorator. Removing a palette entry keeps existing decorations.
+
 ## [1.0.0] - 2026-12-14
 
 - Add a shared UnityDecorator home page in Preferences for language selection, installed versions, settings shortcuts and the VRCLearn GitHub link.

@@ -22,34 +22,10 @@ namespace VRCLearn.ProjectDecorator.Editor
     {
         [SerializeField] private List<FolderDecoration> decorations = new List<FolderDecoration>();
         [SerializeField] private List<string> folderBookmarks = new List<string>();
-        [SerializeField] private List<Color> paletteColors = new List<Color>();
-        [SerializeField] private Color paletteColor = new Color32(137, 149, 166, 255);
-
-        internal List<Color> PaletteColors => paletteColors;
-        internal Color PaletteColor { get => paletteColor; set => paletteColor = value; }
 
         private void OnEnable()
         {
             persistedState = EditorJsonUtility.ToJson(this);
-        }
-
-        internal void RemovePaletteColor(Color color)
-        {
-            if (!paletteColors.Remove(color))
-                return;
-            for (int index = decorations.Count - 1; index >= 0; index--)
-            {
-                FolderDecoration decoration = decorations[index];
-                if (decoration.hasColor && decoration.color.Equals(color))
-                {
-                    decoration.hasColor = false;
-                    decoration.colorRegion = false;
-                    if (string.IsNullOrEmpty(decoration.icon))
-                        decorations.RemoveAt(index);
-                }
-            }
-            lookup = null;
-            Persist();
         }
 
         [NonSerialized] private Dictionary<string, FolderDecoration> lookup;
