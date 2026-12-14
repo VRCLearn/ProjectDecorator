@@ -14,7 +14,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         // Hierarchy, 30–49 for Inspector, 50–69 for Project and 70–89 for Animation.
         private const int Order = 50;
         private static readonly DecoratorPanel Panel = new DecoratorPanel(Name,
-            new Color32(107, 186, 227, 255), "General", "Visual");
+            UnityDecoratorHome.Project, "General", "Visual");
 
         [MenuItem(Root + "Settings", false, Order)]
         private static void Open() => SettingsService.OpenUserPreferences(Path);
