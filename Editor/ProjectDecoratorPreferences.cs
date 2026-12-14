@@ -29,7 +29,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         internal static void Render()
         {
             var s = ProjectDecoratorSettings.instance;
-            int page = Panel.Begin();
+            int page = Panel.Begin(Restore);
             EditorGUI.BeginChangeCheck();
             if (page == 0)
             {
@@ -54,7 +54,6 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
             if (EditorGUI.EndChangeCheck())
                 s.Persist();
-            Panel.End(Restore);
         }
 
         [MenuItem(Root + "Restore Default Settings…", false, Order + 18)]
