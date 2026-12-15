@@ -2,6 +2,8 @@
 
 ## [1.0.0] - 2026-12-15
 
+- Declare VRCIcons 1.0.0 or later as a VPM dependency. UPM installation remains independent.
+
 - Share custom colors, the last picker color and project icons between HierarchyDecorator and ProjectDecorator. Removing a palette entry keeps existing decorations.
 - Add a shared UnityDecorator home page in Preferences for language selection, installed versions, per-package update checks, settings shortcuts and the VRCLearn GitHub link.
 - Store preferences separately from folder bookmarks, icons and colors under `UserSettings/UnityDecorator/`.

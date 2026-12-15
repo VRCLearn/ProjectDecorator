@@ -25,7 +25,9 @@
         "url": "https://github.com/VRCLearn/ProjectDecorator/issues"
     },
     "dependencies": {},
-    "vpmDependencies": {},
+    "vpmDependencies": {
+        "com.vrclearn.vrcicons": ">=1.0.0"
+    },
     "licensesUrl": "https://github.com/VRCLearn/ProjectDecorator/blob/main/LICENSE.md",
     "changelogUrl": "https://github.com/VRCLearn/ProjectDecorator/blob/main/CHANGELOG.md",
     "url": "https://github.com/VRCLearn/ProjectDecorator/releases/download/1.0.0/com.vrclearn.projectdecorator-1.0.0.zip",
