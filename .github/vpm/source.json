@@ -7,23 +7,23 @@
         "name": "VRCLearn",
         "email": "vpm@vrclearn.com"
     },
-    "description": "Customize Unity Project folders with colors, corner badges and tree regions. Navigate with folder bookmarks and browsing history. By VRCLearn.",
+    "description": "Enhance the Unity Project window with folder colors, icons, bookmarks, navigation history and tree guides.",
     "localizations": {
         "zh-CN": {
             "name": "ProjectDecorator | VRCLearn",
-            "description": "为 Unity 项目窗口中的文件夹设置颜色、角标和目录树分区，通过文件夹收藏和浏览历史快速切换目录。由 VRCLearn 提供。"
+            "description": "通过文件夹上色、图标、收藏、浏览历史和树状连线增强 Unity 项目窗口。"
         },
         "zh-TW": {
             "name": "ProjectDecorator | VRCLearn",
-            "description": "為 Unity 專案視窗中的資料夾設定色彩與角標，透過收藏與瀏覽記錄快速切換目錄。"
+            "description": "透過資料夾上色、圖示、收藏、瀏覽記錄和樹狀連線增強 Unity 專案視窗。"
         },
         "ja-JP": {
             "name": "ProjectDecorator | VRCLearn",
-            "description": "Unity の Project ウィンドウでフォルダーの色やコーナーバッジ、ツリーの区画を設定できます。フォルダーのブックマークと閲覧履歴で目的の場所へすばやく移動できます。VRCLearn 提供。"
+            "description": "フォルダーの色分け、アイコン、ブックマーク、閲覧履歴、ツリーのガイド線で Unity の Project ウィンドウを拡張します。"
         },
         "ko-KR": {
             "name": "ProjectDecorator | VRCLearn",
-            "description": "Unity 프로젝트 창에서 폴더에 색상과 배지를 지정하고 즐겨찾기와 방문 기록으로 빠르게 이동할 수 있습니다."
+            "description": "폴더 색상, 아이콘, 즐겨찾기, 탐색 기록 및 트리 안내선으로 Unity 프로젝트 창을 확장합니다."
         }
     },
     "bannerUrl": "vrclearn-banner.png",
