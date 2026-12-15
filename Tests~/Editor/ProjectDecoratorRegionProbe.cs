@@ -116,6 +116,7 @@ public static class ProjectRegionProbe
             inspectorHost = (EditorWindow)ScriptableObject.CreateInstance(typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow", true));
             inspectorHost.ShowUtility(); inspectorHost.position = new Rect(30, 520, 380, 300); inspectorHost.Repaint();
             Cases.Add(new Case {name = "regions", folder = Root, grid = 16, sidebar = 360});
+            Cases.Add(new Case {name = "grid", folder = Root, grid = 64, sidebar = 360});
             Cases.Add(new Case {name = "selected", folder = Own, grid = 16, sidebar = 360, selected = true});
             Cases.Add(new Case {name = "rename", folder = Own, grid = 16, sidebar = 360, selected = true, rename = true});
             Cases.Add(new Case {name = "rename-narrow", folder = Own, grid = 16, sidebar = 130, selected = true, rename = true});
@@ -161,6 +162,8 @@ public static class ProjectRegionProbe
         SetColor(Ordinary, Purple, false);
         SetColor(Package, Blue, true);
         SetColor(Package + "/Editor", Green, true);
+        foreach (string path in new[] { Region, Own, Nested, Ordinary, Package })
+            dataType.GetMethod("SetIcon", Any).Invoke(personal, new object[] { AssetDatabase.AssetPathToGUID(path), badgeGuid });
         AssetDatabase.SaveAssets();
         Checks.Add("Native fixture covers parent Blue region, own ordinary Red, nested Green region, nested ordinary Red with Green descendants, and non-inheriting ordinary Purple.");
     }
@@ -306,6 +309,11 @@ public static class ProjectRegionProbe
             CompareContentLabels(native, decorated, result, notes);
             result.checks = notes.ToArray();
             CompareIndentRegions(native, decorated, result, notes);
+            if (name == "regions" || name == "grid")
+            {
+                Require(name == "grid" ? result.gridRows > 0 : result.listRows > 0, "Expected content mode: " + name);
+                VerifyBadges(decorated, notes);
+            }
             result.checks = notes.ToArray();
             Object.DestroyImmediate(decorated);
             caseIndex++;
@@ -365,7 +373,7 @@ public static class ProjectRegionProbe
             CheckBand(before, after, icons, packageX, editorX, Blue, 0.24f, "Packages Icons outer Blue", notes, result);
             CheckBand(before, after, icons, editorX, Tree(icons).local.x - 16f, Green, 0.24f, "Packages Icons inner Green", notes, result);
             CheckBody(before, after, editor, Green, 0.56f, notes, result);
-            CheckBody(before, after, icons, Green, 0.24f, notes, result);
+            CheckBody(before, after, icons, Green, 0.24f, notes, result, inherited: true);
             return;
         }
         if (Cases[caseIndex].name == "rename-scrollbar")
@@ -398,12 +406,12 @@ public static class ProjectRegionProbe
         CheckBand(before, after, NestedOwnChild, green, Tree(NestedOwnChild).local.x - 16f, Green, 0.24f, "Nested Green fills ordinary Red gap", notes, result);
         CheckBand(before, after, OwnChild, blue, Tree(OwnChild).local.x - 16f, Blue, 0.24f, "Blue fills ordinary Red parent indent", notes, result);
         CheckBand(before, after, OrdinaryChild, Tree(Ordinary).local.x - 16f, Tree(OrdinaryChild).local.x - 16f, null, 0f, "Ordinary Purple does not inherit into indent", notes, result);
-        CheckBody(before, after, Inherited, Blue, 0.24f, notes, result);
-        CheckBody(before, after, OwnChild, Blue, 0.24f, notes, result);
+        CheckBody(before, after, Inherited, Blue, 0.24f, notes, result, inherited: true);
+        CheckBody(before, after, OwnChild, Blue, 0.24f, notes, result, inherited: true);
         CheckBody(before, after, Nested, Green, 0.56f, notes, result);
-        CheckBody(before, after, NestedChild, Green, 0.24f, notes, result);
+        CheckBody(before, after, NestedChild, Green, 0.24f, notes, result, inherited: true);
         CheckBody(before, after, NestedOwn, Red, 0.56f, notes, result);
-        CheckBody(before, after, NestedOwnChild, Green, 0.24f, notes, result);
+        CheckBody(before, after, NestedOwnChild, Green, 0.24f, notes, result, inherited: true);
         CheckBody(before, after, Ordinary, Purple, 0.56f, notes, result);
         CheckBody(before, after, OrdinaryChild, null, 0f, notes, result);
         if (Cases[caseIndex].rename)
@@ -422,10 +430,22 @@ public static class ProjectRegionProbe
         if (outsideRight > Tree(Region).viewport.xMin + 2)
             CheckBand(before, after, NestedOwnChild, Tree(Region).viewport.xMin, outsideRight, null, 0f, "Outside ancestor region remains native", notes, result);
     }
-    private static void CheckBody(Texture2D before, Texture2D after, string path, Color? tint, float alpha, List<string> notes, CaseResult result)
+    private static void CheckBody(Texture2D before, Texture2D after, string path, Color? tint, float alpha, List<string> notes, CaseResult result, bool inherited = false)
     {
         Observation row = Tree(path);
         CheckBand(before, after, path, row.local.x - 16f, row.local.x, tint, alpha, "Foldout column " + path, notes, result);
+        // The lower left edge is opaque in both open and closed folder icons, outside the badge.
+        var edge = new Vector2(row.local.x + 4.5f, row.local.y + 12.5f);
+        if (row.viewport.Contains(edge))
+        {
+            Color expected = SamplePoint(before, edge);
+            if (!inherited && tint.HasValue)
+                expected = tint.Value;
+            Color actual = SamplePoint(after, edge);
+            Require(MaxDifference(expected, actual) < 0.04f,
+                "Folder icon " + path + " expected=" + expected + " actual=" + actual);
+            notes.Add("Folder icon color verified: " + path);
+        }
         CheckBand(before, after, path, row.viewport.xMax - 26, row.viewport.xMax - 20, tint, alpha, "Row body " + path, notes, result);
     }
     private static void CheckBand(Texture2D before, Texture2D after, string path, float left, float right, Color? tint, float alpha, string label, List<string> notes, CaseResult result)
@@ -491,13 +511,17 @@ public static class ProjectRegionProbe
             icon.width = row.context == "grid" ? Mathf.Min(icon.width, icon.height - row.labelHeight) : 18;
             if (row.context == "grid") { icon.x = row.local.center.x - icon.width * 0.5f; icon.height = icon.width; }
             RectInt pixels = PixelRect(icon, EditorGUIUtility.pixelsPerPoint, after);
-            int magenta = 0;
+            Color palette = row.path == Region || row.path == Package ? Blue :
+                row.path == Own ? Red : row.path == Nested ? Green : Purple;
+            int magenta = 0, originalColor = 0;
             for (int y = pixels.yMin; y < pixels.yMax; y++)
                 for (int x = pixels.xMin; x < pixels.xMax; x++)
                 {
                     Color color = after.GetPixel(x, after.height - y - 1);
+                    if (MaxDifference(color, palette) < 0.015f) originalColor++;
                     if (color.r > 0.94f && color.g < 0.06f && color.b > 0.94f) magenta++;
                 }
+            Require(originalColor > 0, "Palette color missing: " + row.context + " " + row.path);
             Require(magenta > 0, "Original-color magenta badge missing/tinted: " + row.context + " " + row.path);
             notes.Add("Original-color badge visible: " + row.context + " " + row.path + " (" + magenta + " pixels)");
         }

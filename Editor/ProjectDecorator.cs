@@ -23,6 +23,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static readonly Dictionary<string, AssetInfo> Assets = new Dictionary<string, AssetInfo>();
         private static readonly Dictionary<string, string> PathGuids = new Dictionary<string, string>();
         private static readonly Dictionary<string, Texture> Icons = new Dictionary<string, Texture>();
+        private static readonly Dictionary<Texture, Texture2D> FolderMasks = new Dictionary<Texture, Texture2D>();
         private static Delegate treeHook;
         private static Delegate contentHook;
         private static Texture2D treeLinePattern;
@@ -57,6 +58,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             SettingsLocalization.LanguageChanged += Repaint;
             InstallNativeHooks();
             AssemblyReloadEvents.beforeAssemblyReload += RemoveNativeHooks;
+            EditorApplication.quitting += ClearFolderMasks;
         }
 
         private static void InstallNativeHooks()
@@ -82,6 +84,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void RemoveNativeHooks()
         {
+            ClearFolderMasks();
             if (treeLinePattern != null)
                 UnityEngine.Object.DestroyImmediate(treeLinePattern);
             if (treeHook != null)
@@ -319,8 +322,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 if (tint.a > 0f)
                     EditorGUI.DrawRect(iconRect, tint);
                 Texture nativeIcon = Call(gui, "GetEffectiveIcon", item, selected, focused) as Texture;
-                if (nativeIcon != null)
-                    GUI.DrawTexture(iconRect, nativeIcon, ScaleMode.ScaleToFit);
+                DrawNativeIcon(iconRect, nativeIcon, asset.folder && !inherited ? color : null);
             }
             if (settings.treeLines)
                 DrawTreeLines(iconRect, (TreeViewItem)item, gui, settings);
@@ -543,13 +545,70 @@ namespace VRCLearn.ProjectDecorator.Editor
                     try { selection?.Draw(new Rect(0f, icon.y, (float)Call(context.list, "GetVisibleWidth"), icon.height), GUIContent.none, false, false, true, focused); }
                     finally { GUI.EndClip(); }
                 }
-                Color previous = GUI.color;
-                GUI.color *= color.Value;
-                if (nativeIcon != null)
-                    GUI.DrawTexture(icon, nativeIcon, ScaleMode.ScaleToFit);
-                GUI.color = previous;
+                DrawNativeIcon(icon, nativeIcon, color);
             }
             DrawFolderBadge(icon, badge);
+        }
+
+        internal static void DrawNativeIcon(Rect rect, Texture texture, Color? color)
+        {
+            if (texture == null || Event.current.type != EventType.Repaint)
+                return;
+            if (!color.HasValue)
+            {
+                GUI.DrawTexture(rect, texture, ScaleMode.ScaleToFit);
+                return;
+            }
+            GUI.DrawTexture(rect, FolderMask(texture), ScaleMode.ScaleToFit, true, 0f, color.Value, 0f, 0f);
+        }
+
+        // Native icons can be non-readable. Keep their alpha and replace the theme gray
+        // with white once per source texture, independently of the number of palette colors.
+        private static Texture2D FolderMask(Texture source)
+        {
+            if (FolderMasks.TryGetValue(source, out var cached) && cached != null)
+                return cached;
+
+            int width = source.width, height = source.height;
+            var mask = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                hideFlags = HideFlags.HideAndDontSave,
+                filterMode = source.filterMode,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var previous = RenderTexture.active;
+            var target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
+            try
+            {
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                mask.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
+                var pixels = mask.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                    pixels[i] = new Color32(255, 255, 255, pixels[i].a);
+                mask.SetPixels32(pixels);
+                mask.Apply(false, true);
+                FolderMasks[source] = mask;
+                return mask;
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(mask);
+                throw;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
+        private static void ClearFolderMasks()
+        {
+            foreach (var mask in FolderMasks.Values)
+                if (mask != null)
+                    UnityEngine.Object.DestroyImmediate(mask);
+            FolderMasks.Clear();
         }
 
         internal static void DrawFolderBadge(Rect icon, Texture badge)

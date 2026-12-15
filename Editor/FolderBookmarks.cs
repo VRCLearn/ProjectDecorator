@@ -180,14 +180,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             bool decorate = guid != null && ProjectDecoratorSettings.instance.decorationsEnabled;
             var decoration = decorate ? ProjectDecoratorData.instance.GetDecoration(guid) : null;
             var preview = decorate ? FolderDecorationPopup.GetRowPreview(guid) : default;
-            Color previous = GUI.color;
-            if (preview.HasColor)
-                GUI.color *= preview.Color ?? Color.white;
-            else if (decoration != null && decoration.hasColor)
-                GUI.color *= decoration.color;
-            if (texture != null)
-                GUI.DrawTexture(icon, texture, ScaleMode.ScaleToFit);
-            GUI.color = previous;
+            Color? color = preview.HasColor ? preview.Color :
+                decoration != null && decoration.hasColor ? decoration.color : (Color?)null;
+            ProjectDecorator.DrawNativeIcon(icon, texture, color);
             if (decorate)
                 ProjectDecorator.DrawFolderBadge(icon, ProjectDecorator.FolderIcon(guid, decoration, preview));
         }
