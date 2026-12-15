@@ -78,6 +78,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             { "Folder Decorations", new[] { "フォルダー装飾", "폴더 꾸미기", "資料夾裝飾", "文件夹装饰" } },
             { "Enable Folder Decorations", new[] { "フォルダー装飾を有効化", "폴더 꾸미기 활성화", "啟用資料夾裝飾", "启用文件夹装饰" } },
             { "Alternating Tree Row Backgrounds", new[] { "ツリー行の交互背景", "트리 행 교차 배경", "樹狀列交替背景", "树状行交替背景" } },
+            { "Show Bookmark Names", new[] { "ブックマーク名を表示", "즐겨찾기 이름 표시", "顯示收藏名稱", "显示收藏名称" } },
             { "Folder Bookmarks", new[] { "フォルダーのブックマーク", "폴더 북마크", "資料夾書籤", "文件夹收藏" } },
             { "Show Navigation Bar", new[] { "ナビゲーションバーを表示", "탐색 표시줄 표시", "顯示導覽列", "显示导航栏" } },
             { "Drag folders to the Project toolbar to bookmark them. Drag bookmarks to reorder.", new[] { "フォルダーを Project ツールバーにドラッグして登録し、ドラッグで並べ替えます。", "폴더를 프로젝트 도구 모음으로 드래그하여 추가하세요. 북마크를 드래그하여 순서를 바꿀 수 있습니다.", "將資料夾拖到 Project 工具列即可加入書籤，拖動書籤可排序。", "将文件夹拖到 Project 工具栏即可收藏，拖动收藏项可排序。" } },

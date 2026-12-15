@@ -35,6 +35,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 Panel.Section("Folder Bookmarks");
                 Panel.Toggle("Show Navigation Bar", ref s.navigationEnabled);
+                using (new EditorGUI.DisabledScope(!s.navigationEnabled))
+                    Panel.Toggle("Show Bookmark Names", ref s.showBookmarkNames);
                 Panel.Tip("Drag folders to the Project toolbar to bookmark them. Drag bookmarks to reorder.");
                 Panel.Section("Folder Shortcuts");
                 Panel.Toggle("Enable Folder Shortcuts", ref s.folderShortcuts);

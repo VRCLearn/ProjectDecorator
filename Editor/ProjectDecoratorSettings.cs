@@ -12,6 +12,7 @@ namespace VRCLearn.ProjectDecorator.Editor
     {
         [SerializeField] internal bool decorationsEnabled = true;
         [SerializeField] internal bool navigationEnabled = true;
+        [SerializeField] internal bool showBookmarkNames = true;
         [SerializeField] internal bool alternateRows;
         [SerializeField] internal bool automaticIcons;
         [SerializeField] internal bool contentHints;
@@ -33,6 +34,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             decorationsEnabled = true;
             navigationEnabled = true;
+            showBookmarkNames = true;
             alternateRows = false;
             automaticIcons = false;
             contentHints = false;

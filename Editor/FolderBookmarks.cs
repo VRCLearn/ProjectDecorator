@@ -82,7 +82,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 {
                     guid = guid, name = name, missing = missing,
                     icon = missing ? EditorGUIUtility.IconContent("console.warnicon.sml").image : AssetDatabase.GetCachedIcon(path),
-                    width = Mathf.Min(MaxWidth, Mathf.Ceil(label.CalcSize(name).x) + 32f)
+                    width = ProjectDecoratorSettings.instance.showBookmarkNames ? Mathf.Min(MaxWidth, Mathf.Ceil(label.CalcSize(name).x) + 32f) : 22f
                 });
             }
         }
@@ -160,26 +160,36 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (Event.current.type != EventType.Repaint)
                 return;
             bool active = entry.guid == current;
+
             if (active || rect.Contains(Event.current.mousePosition))
                 ProjectNavigationBar.Highlight(rect, active);
-            var icon = new Rect(rect.x + 6, rect.center.y - 8, 16, 16);
-            var settings = ProjectDecoratorData.instance;
-            bool decorate = ProjectDecoratorSettings.instance.decorationsEnabled && !entry.missing;
-            FolderDecoration decoration = decorate ? settings.GetDecoration(entry.guid) : null;
-            var preview = decorate ? FolderDecorationPopup.GetRowPreview(entry.guid) : default;
+            var icon = new Rect(rect.x + (rect.width == 22f ? 3 : 6), rect.center.y - 8, 16, 16);
+            DrawIcon(icon, entry.icon, entry.missing ? null : entry.guid);
+            if (rect.width == 22f)
+            {
+                GUI.Label(rect, new GUIContent(string.Empty, entry.name.tooltip), GUIStyle.none);
+                return;
+            }
+            rect.xMin += 26;
+            rect.xMax -= 5;
+            GUI.Label(rect, entry.name, label);
+        }
+
+        internal static void DrawIcon(Rect icon, Texture texture, string guid)
+        {
+            bool decorate = guid != null && ProjectDecoratorSettings.instance.decorationsEnabled;
+            var decoration = decorate ? ProjectDecoratorData.instance.GetDecoration(guid) : null;
+            var preview = decorate ? FolderDecorationPopup.GetRowPreview(guid) : default;
             Color previous = GUI.color;
             if (preview.HasColor)
                 GUI.color *= preview.Color ?? Color.white;
             else if (decoration != null && decoration.hasColor)
                 GUI.color *= decoration.color;
-            if (entry.icon != null)
-                GUI.DrawTexture(icon, entry.icon, ScaleMode.ScaleToFit);
+            if (texture != null)
+                GUI.DrawTexture(icon, texture, ScaleMode.ScaleToFit);
             GUI.color = previous;
             if (decorate)
-                ProjectDecorator.DrawFolderBadge(icon, ProjectDecorator.FolderIcon(entry.guid, decoration, preview));
-            rect.xMin += 26;
-            rect.xMax -= 5;
-            GUI.Label(rect, entry.name, label);
+                ProjectDecorator.DrawFolderBadge(icon, ProjectDecorator.FolderIcon(guid, decoration, preview));
         }
 
         private void HandleEntry(Entry entry, Rect rect)
