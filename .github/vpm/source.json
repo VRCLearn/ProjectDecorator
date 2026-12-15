@@ -25,9 +25,11 @@
     },
     "repository": "VRCLearn/ProjectDecorator",
     "packages": {
-        "com.vrclearn.projectdecorator": "VRCLearn/ProjectDecorator"
+        "com.vrclearn.projectdecorator": "VRCLearn/ProjectDecorator",
+        "com.vrclearn.vrcicons": "VRCLearn/VRCIcons"
     },
     "githubRepos": [
-        "VRCLearn/ProjectDecorator"
+        "VRCLearn/ProjectDecorator",
+        "VRCLearn/VRCIcons"
     ]
 }
