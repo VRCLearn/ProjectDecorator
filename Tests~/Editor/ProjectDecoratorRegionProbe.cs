@@ -118,6 +118,8 @@ public static class ProjectRegionProbe
             Cases.Add(new Case {name = "regions", folder = Root, grid = 16, sidebar = 360});
             Cases.Add(new Case {name = "selected", folder = Own, grid = 16, sidebar = 360, selected = true});
             Cases.Add(new Case {name = "rename", folder = Own, grid = 16, sidebar = 360, selected = true, rename = true});
+            Cases.Add(new Case {name = "rename-narrow", folder = Own, grid = 16, sidebar = 130, selected = true, rename = true});
+            Cases.Add(new Case {name = "rename-scrollbar", folder = Own, grid = 16, sidebar = 360, selected = true, rename = true});
             Cases.Add(new Case {name = "narrow", folder = Root, grid = 16, sidebar = 100, scrollX = 52});
             Cases.Add(new Case {name = "packages", folder = Package, grid = 16, sidebar = 360, packages = true});
             if (Environment.GetCommandLineArgs().Contains("-selectionOnly")) Cases.RemoveAll(item => !item.selected);
@@ -139,6 +141,8 @@ public static class ProjectRegionProbe
         foreach (string path in new[] {Root, Region, Inherited, Inherited + "/Grandchild Still Blue", Own, OwnChild, Nested, NestedChild, NestedOwn, NestedOwnChild, Ordinary, OrdinaryChild}) EnsureFolder(path);
         File.WriteAllText(Region + "/NativeTextMustRemainSingle.txt", "Native filename, no overlay redraw.");
         AssetDatabase.ImportAsset(Region + "/NativeTextMustRemainSingle.txt");
+        File.WriteAllText(Own + "/Hint.txt", "Content hint during rename");
+        AssetDatabase.ImportAsset(Own + "/Hint.txt");
         string badgePath = Root + "/MagentaBadge.asset";
         var badge = AssetDatabase.LoadAssetAtPath<Texture2D>(badgePath);
         if (badge == null)
@@ -171,6 +175,7 @@ public static class ProjectRegionProbe
     private static void SetEnabled(bool enabled)
     {
         settingsType.GetField("decorationsEnabled", Any).SetValue(settings, enabled);
+        settingsType.GetField("contentHints", Any).SetValue(settings, enabled && Cases[caseIndex].rename);
         settingsType.GetField("alternateRows", Any).SetValue(settings, false);
         settingsType.GetMethod("Persist", Any).Invoke(settings, null);
     }
@@ -181,7 +186,7 @@ public static class ProjectRegionProbe
         if (native != null) Object.DestroyImmediate(native);
         SetEnabled(false);
         browser = (EditorWindow)ScriptableObject.CreateInstance(browserType);
-        browser.ShowUtility(); browser.position = new Rect(80, 60, 1040, 700); browser.Focus();
+        browser.ShowUtility(); browser.position = new Rect(80, 60, 1040, Cases[caseIndex].name == "rename-scrollbar" ? 260 : 700); browser.Focus();
         browserType.GetField("m_DirectoriesAreaWidth", Any).SetValue(browser, Cases[caseIndex].sidebar);
         Rows.Clear(); phase = 0; next = EditorApplication.timeSinceStartup + 2;
     }
@@ -363,7 +368,20 @@ public static class ProjectRegionProbe
             CheckBody(before, after, icons, Green, 0.24f, notes, result);
             return;
         }
+        if (Cases[caseIndex].name == "rename-scrollbar")
+        {
+            CompareProtectedRow(before, after, Tree(Own), notes, result);
+            return;
+        }
         float blue = Tree(Region).local.x, green = Tree(Nested).local.x;
+        if (Cases[caseIndex].name == "rename-narrow")
+        {
+            Observation row = Tree(Own);
+            Require(row.renaming && row.viewport.width <= 131, "Expected a narrow tree with an active editor.");
+            Require(row.renameRect == baselineRows["tree|" + Own].renameRect, "A hidden hint reclaimed space during rename.");
+            CheckBand(before, after, Own, blue, row.local.x, Blue, 0.24f, "Narrow rename retains ancestor band", notes, result);
+            return;
+        }
         if (Cases[caseIndex].scrollX > 0)
         {
             Require(Tree(Region).viewport.width <= 100.1f, "Actual narrow tree viewport is required.");
@@ -389,7 +407,10 @@ public static class ProjectRegionProbe
         CheckBody(before, after, Ordinary, Purple, 0.56f, notes, result);
         CheckBody(before, after, OrdinaryChild, null, 0f, notes, result);
         if (Cases[caseIndex].rename)
+        {
+            CheckBand(before, after, Own, blue, Tree(Own).local.x, Blue, 0.24f, "Rename retains ancestor band", notes, result);
             CompareProtectedRow(before, after, Tree(Own), notes, result);
+        }
         else
         {
             if (Cases[caseIndex].selected)
@@ -433,21 +454,27 @@ public static class ProjectRegionProbe
     {
         Require(row.renaming, "Native rename state must actually be active: " + Cases[caseIndex].name);
         Require(AssetDatabase.GUIDToAssetPath(AssetDatabase.AssetPathToGUID(Own)) == Own, "Rename test must not rename the fixture.");
-        Rect area = new Rect(row.viewport.x, row.local.y, row.viewport.width - 16, row.local.height);
-        RectInt pixels = PixelRect(area, EditorGUIUtility.pixelsPerPoint, before);
         Rect edit = row.renameRect;
-        edit.xMin -= 1; edit.xMax += 1;
-        int compared = 0, differences = 0;
+        Rect original = baselineRows["tree|" + Own].renameRect;
+        notes.Add("Native field " + original + " with content hint " + edit);
+        result.checks = notes.ToArray();
+        Require(edit.width > 0 && edit.position == original.position && edit.height == original.height,
+            "Native editor must stay aligned with the folder name.");
+        object tree = browserType.GetField("m_FolderTree", Any).GetValue(browser);
+        Rect visible = (Rect)tree.GetType().GetProperty("visibleRect", Any).GetValue(tree);
+        if (Cases[caseIndex].name == "rename-scrollbar")
+            Require(visible.width < row.viewport.width, "Expected a visible vertical scrollbar.");
+        float right = row.viewport.x + visible.width;
+        notes.Add("Pane width " + row.viewport.width + ", visible width " + visible.width + ", field end " + edit.xMax);
+        Require(Mathf.Abs(edit.xMax - (right - 22)) <= 1, "Content hint must fit just inside the visible tree edge: " + edit);
+        // Sample inside the field away from the caret, selection and resized right border.
+        Rect area = Rect.MinMaxRect(edit.xMax - 14, edit.yMin + 3, edit.xMax - 4, edit.yMax - 3);
+        RectInt pixels = PixelRect(area, EditorGUIUtility.pixelsPerPoint, before);
+        Require(pixels.width > 0 && pixels.height > 0, "Empty rename field sample.");
         for (int y = pixels.yMin; y < pixels.yMax; y++)
             for (int x = pixels.xMin; x < pixels.xMax; x++)
-            {
-                if (edit.Contains(new Vector2(x / EditorGUIUtility.pixelsPerPoint, y / EditorGUIUtility.pixelsPerPoint))) continue;
-                compared++;
-                if (before.GetPixel(x, before.height - y - 1) != after.GetPixel(x, after.height - y - 1)) differences++;
-            }
-        notes.Add("Native rename (caret/textfield masked) row: " + compared + " pixels; differences=" + differences + "; renameRect=" + row.renameRect);
-        result.checks = notes.ToArray();
-        Require(compared > 0 && differences == 0, "Native protected row changed: " + differences + " pixels.");
+                Require(before.GetPixel(x, before.height - y - 1) == after.GetPixel(x, after.height - y - 1),
+                    "Decorations covered the native editor.");
     }
     private static void EndRename()
     {

@@ -15,6 +15,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         internal static readonly Type BrowserType = typeof(EditorWindow).Assembly.GetType("UnityEditor.ProjectBrowser");
         private static readonly Type TreeGUIType = typeof(EditorWindow).Assembly.GetType("UnityEditor.AssetsTreeViewGUI");
         private static readonly Type ListAreaType = typeof(EditorWindow).Assembly.GetType("UnityEditor.ObjectListArea");
+        private static readonly PropertyInfo EditField = typeof(EditorWindow).Assembly.GetType("UnityEditor.RenameOverlay")?.GetProperty("editFieldRect", Any);
         private static readonly PropertyInfo CurrentView = typeof(EditorWindow).Assembly.GetType("UnityEditor.GUIView")?.GetProperty("current", Any);
         private static readonly PropertyInfo ActualView = typeof(EditorWindow).Assembly.GetType("UnityEditor.HostView")?.GetProperty("actualView", Any);
         private static readonly Dictionary<string, MemberInfo> Members = new Dictionary<string, MemberInfo>();
@@ -220,23 +221,36 @@ namespace VRCLearn.ProjectDecorator.Editor
                 ProjectTreeShortcuts.Handle(browser);
             bool grid = settings.twoLineNames && evt.type == EventType.Repaint &&
                 rect.height > EditorGUIUtility.singleLineHeight + 4;
-            if ((!settings.decorationsEnabled && !grid) || (EditorGUIUtility.editingTextField && Selection.Contains(instanceId)) ||
-                !TryGetItemGuid(instanceId, out string guid))
+            if ((!settings.decorationsEnabled && !grid) || !TryGetItemGuid(instanceId, out string guid))
                 return;
             AssetInfo asset = GetAsset(guid);
+            if ((grid || EditorGUIUtility.editingTextField) && IsRenameTarget(browser, instanceId, rect))
+                return;
             if (grid)
             {
                 object list = Read(browser, "m_ListArea");
-                if (!(bool)Call(Read(list, "m_LocalAssets"), "IsRenaming", instanceId))
-                {
-                    float width = rect.width + 8;
-                    if (asset.gridLabel == null || !asset.gridLabel.Matches(width))
-                        asset.gridLabel = new ProjectGridLabel(asset.path, asset.folder, width);
-                    asset.gridLabel.Draw(rect, Selection.Contains(instanceId), (bool)Call(list, "HasFocus"));
-                }
+                float width = rect.width + 8;
+                if (asset.gridLabel == null || !asset.gridLabel.Matches(width))
+                    asset.gridLabel = new ProjectGridLabel(asset.path, asset.folder, width);
+                asset.gridLabel.Draw(rect, Selection.Contains(instanceId), (bool)Call(list, "HasFocus"));
             }
             if (settings.decorationsEnabled && asset.folder)
                 FolderDecorationPopup.HandleRowInput(rect, guid, browser);
+        }
+
+        private static bool IsRenameTarget(EditorWindow browser, int id, Rect rect)
+        {
+            // The same folder can appear in both panes of a single Project window.
+            if (rect.height <= EditorGUIUtility.singleLineHeight + 4f)
+            {
+                bool split = Convert.ToInt32(Read(browser, "m_ViewMode")) == 1;
+                if (!split || GUIUtility.GUIToScreenPoint(rect.position).x < browser.position.x + ((Rect)Read(browser, "m_ListAreaRect")).xMin)
+                {
+                    object tree = Read(browser, split ? "m_FolderTree" : "m_AssetTree");
+                    return (bool)Call(Read(tree, "gui"), "IsRenaming", id);
+                }
+            }
+            return (bool)Call(Read(Read(browser, "m_ListArea"), "m_LocalAssets"), "IsRenaming", id);
         }
 
         internal static Texture FolderIcon(string guid, FolderDecoration decoration, FolderDecorationPopup.RowPreview preview)
@@ -263,7 +277,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 return;
             object item = Call(context.tree, "FindItem", asset.instanceId);
             object gui = Read(context.tree, "gui");
-            if (item == null || (bool)Call(gui, "IsRenaming", asset.instanceId))
+            if (item == null)
                 return;
             bool selected = (bool)Call(context.tree, "IsItemDragSelectedOrSelected", item);
             bool focused = (bool)Call(context.tree, "HasFocus");
@@ -308,7 +322,19 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (settings.treeLines)
                 DrawTreeLines(iconRect, (TreeViewItem)item, gui, settings);
             if (settings.contentHints && asset.folder)
-                DrawContents(iconRect, (TreeViewItem)item, TreeViewport(context).xMax, guid);
+            {
+                float right = TreeViewport(context).xMax;
+                float start = DrawContents(iconRect, (TreeViewItem)item, right, guid);
+                if (start < right && (bool)Call(gui, "IsRenaming", asset.instanceId))
+                {
+                    object overlay = Read(Read(context.tree, "state"), "renameOverlay");
+                    if (EditField?.GetValue(overlay) is Rect field && start - 2 > field.xMin && start - 2 < field.xMax)
+                    {
+                        field.xMax = start - 2;
+                        EditField.SetValue(overlay, field);
+                    }
+                }
+            }
             if (settings.decorationsEnabled && asset.folder)
             {
                 FolderDecoration decoration = ProjectDecoratorData.instance.GetDecoration(guid);
@@ -400,23 +426,28 @@ namespace VRCLearn.ProjectDecorator.Editor
             GUI.DrawTextureWithTexCoords(rect, treeLinePattern, uv);
         }
 
-        private static void DrawContents(Rect icon, TreeViewItem item, float right, string guid)
+        private static float DrawContents(Rect icon, TreeViewItem item, float right, string guid)
         {
             GUIContent[] icons = FolderContents.Get(guid);
             if (icons.Length == 0)
-                return;
+                return right;
             float left = icon.xMax + EditorStyles.label.CalcSize(new GUIContent(item.displayName)).x + 8;
             int count = Mathf.Min(icons.Length, Mathf.FloorToInt((right - left - 4) / 16));
+            if (count <= 0)
+                return right;
+            float start = right - 4 - count * 16;
             for (int i = 0; i < count; i++)
             {
-                Rect rect = new Rect(right - 4 - (count - i) * 16, icon.center.y - 7, 14, 14);
+                Rect rect = new Rect(start + i * 16, icon.center.y - 7, 14, 14);
                 GUI.Label(rect, icons[i], GUIStyle.none);
             }
+            return start;
         }
 
         private static Rect TreeViewport(BrowserContext context)
         {
-            Rect viewport = (Rect)Read(context.browser, "m_TreeViewRect");
+            // The pane includes the scrollbar. Unity's tree viewport excludes it.
+            Rect viewport = (Rect)Read(context.tree, "visibleRect");
             Vector2 scroll = (Vector2)Read(Read(context.tree, "state"), "scrollPos");
             // Tree callbacks use scroll-content coordinates, not window coordinates.
             return new Rect(scroll.x, 0f, viewport.width, viewport.height);
