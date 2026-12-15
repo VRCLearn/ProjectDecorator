@@ -4,6 +4,24 @@
     "version": "1.0.0",
     "unity": "2022.3",
     "description": "Folder decorations, folder bookmarks and navigation history for the Unity Project window.",
+    "localizations": {
+        "zh-CN": {
+            "displayName": "ProjectDecorator",
+            "description": "为 Unity 项目窗口中的文件夹设置颜色和角标，通过收藏和浏览历史快速切换目录。"
+        },
+        "zh-TW": {
+            "displayName": "ProjectDecorator",
+            "description": "為 Unity 專案視窗中的資料夾設定色彩與角標，透過收藏與瀏覽記錄快速切換目錄。"
+        },
+        "ja-JP": {
+            "displayName": "ProjectDecorator",
+            "description": "Unity の Project ウィンドウでフォルダーに色やバッジを付け、ブックマークや閲覧履歴からすばやく移動できます。"
+        },
+        "ko-KR": {
+            "displayName": "ProjectDecorator",
+            "description": "Unity 프로젝트 창에서 폴더에 색상과 배지를 지정하고 즐겨찾기와 방문 기록으로 빠르게 이동할 수 있습니다."
+        }
+    },
     "keywords": [
         "editor",
         "project",
