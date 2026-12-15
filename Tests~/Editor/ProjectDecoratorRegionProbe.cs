@@ -359,11 +359,11 @@ public static class ProjectRegionProbe
         if (Cases[caseIndex].packages)
         {
             string editor = Package + "/Editor", icons = editor + "/Icons";
-            float packageX = Tree(Package).local.x, editorX = Tree(editor).local.x;
+            float packageX = Tree(Package).local.x - 16f, editorX = Tree(editor).local.x - 16f;
             Require(Tree(Package).nativeName != Path.GetFileName(Package), "Package native displayName must differ from directory ID.");
             CheckBand(before, after, editor, packageX, editorX, Blue, 0.24f, "Packages Editor ancestor Blue", notes, result);
             CheckBand(before, after, icons, packageX, editorX, Blue, 0.24f, "Packages Icons outer Blue", notes, result);
-            CheckBand(before, after, icons, editorX, Tree(icons).local.x, Green, 0.24f, "Packages Icons inner Green", notes, result);
+            CheckBand(before, after, icons, editorX, Tree(icons).local.x - 16f, Green, 0.24f, "Packages Icons inner Green", notes, result);
             CheckBody(before, after, editor, Green, 0.56f, notes, result);
             CheckBody(before, after, icons, Green, 0.24f, notes, result);
             return;
@@ -373,13 +373,13 @@ public static class ProjectRegionProbe
             CompareProtectedRow(before, after, Tree(Own), notes, result);
             return;
         }
-        float blue = Tree(Region).local.x, green = Tree(Nested).local.x;
+        float blue = Tree(Region).local.x - 16f, green = Tree(Nested).local.x - 16f;
         if (Cases[caseIndex].name == "rename-narrow")
         {
             Observation row = Tree(Own);
             Require(row.renaming && row.viewport.width <= 131, "Expected a narrow tree with an active editor.");
             Require(row.renameRect == baselineRows["tree|" + Own].renameRect, "A hidden hint reclaimed space during rename.");
-            CheckBand(before, after, Own, blue, row.local.x, Blue, 0.24f, "Narrow rename retains ancestor band", notes, result);
+            CheckBand(before, after, Own, blue, row.local.x - 16f, Blue, 0.24f, "Narrow rename retains ancestor band", notes, result);
             return;
         }
         if (Cases[caseIndex].scrollX > 0)
@@ -387,17 +387,17 @@ public static class ProjectRegionProbe
             Require(Tree(Region).viewport.width <= 100.1f, "Actual narrow tree viewport is required.");
             notes.Add("Requested horizontal scroll=" + Cases[caseIndex].scrollX + "; observed native scroll=" + Tree(Region).scroll.x + "; viewport=" + Tree(Region).viewport + ". Native ProjectBrowser TreeViewGUI disables horizontal scrolling and clamps the request to zero; this case validates actual narrow clipping, not horizontal scrolling.");
         }
-        CheckBand(before, after, Inherited, blue, Tree(Inherited).local.x, Blue, 0.24f, "Blue ancestor fills direct child indent", notes, result);
-        CheckBand(before, after, Inherited + "/Grandchild Still Blue", blue, Tree(Inherited + "/Grandchild Still Blue").local.x, Blue, 0.24f, "Blue fills ordinary ancestor gap", notes, result);
+        CheckBand(before, after, Inherited, blue, Tree(Inherited).local.x - 16f, Blue, 0.24f, "Blue ancestor fills direct child indent", notes, result);
+        CheckBand(before, after, Inherited + "/Grandchild Still Blue", blue, Tree(Inherited + "/Grandchild Still Blue").local.x - 16f, Blue, 0.24f, "Blue fills ordinary ancestor gap", notes, result);
         CheckBand(before, after, Nested, blue, green, Blue, 0.24f, "Nested Green owner retains outer Blue", notes, result);
         CheckBand(before, after, NestedChild, blue, green, Blue, 0.24f, "Nested child outer Blue", notes, result);
-        CheckBand(before, after, NestedChild, green, Tree(NestedChild).local.x, Green, 0.24f, "Nested child inner Green", notes, result);
+        CheckBand(before, after, NestedChild, green, Tree(NestedChild).local.x - 16f, Green, 0.24f, "Nested child inner Green", notes, result);
         CheckBand(before, after, NestedOwn, blue, green, Blue, 0.24f, "Ordinary Red under nested region retains outer Blue", notes, result);
-        CheckBand(before, after, NestedOwn, green, Tree(NestedOwn).local.x, Green, 0.24f, "Ordinary Red under nested region retains inner Green", notes, result);
+        CheckBand(before, after, NestedOwn, green, Tree(NestedOwn).local.x - 16f, Green, 0.24f, "Ordinary Red under nested region retains inner Green", notes, result);
         CheckBand(before, after, NestedOwnChild, blue, green, Blue, 0.24f, "Nested ordinary descendant outer Blue", notes, result);
-        CheckBand(before, after, NestedOwnChild, green, Tree(NestedOwnChild).local.x, Green, 0.24f, "Nested Green fills ordinary Red gap", notes, result);
-        CheckBand(before, after, OwnChild, blue, Tree(OwnChild).local.x, Blue, 0.24f, "Blue fills ordinary Red parent indent", notes, result);
-        CheckBand(before, after, OrdinaryChild, Tree(Ordinary).local.x, Tree(OrdinaryChild).local.x, null, 0f, "Ordinary Purple does not inherit into indent", notes, result);
+        CheckBand(before, after, NestedOwnChild, green, Tree(NestedOwnChild).local.x - 16f, Green, 0.24f, "Nested Green fills ordinary Red gap", notes, result);
+        CheckBand(before, after, OwnChild, blue, Tree(OwnChild).local.x - 16f, Blue, 0.24f, "Blue fills ordinary Red parent indent", notes, result);
+        CheckBand(before, after, OrdinaryChild, Tree(Ordinary).local.x - 16f, Tree(OrdinaryChild).local.x - 16f, null, 0f, "Ordinary Purple does not inherit into indent", notes, result);
         CheckBody(before, after, Inherited, Blue, 0.24f, notes, result);
         CheckBody(before, after, OwnChild, Blue, 0.24f, notes, result);
         CheckBody(before, after, Nested, Green, 0.56f, notes, result);
@@ -408,14 +408,14 @@ public static class ProjectRegionProbe
         CheckBody(before, after, OrdinaryChild, null, 0f, notes, result);
         if (Cases[caseIndex].rename)
         {
-            CheckBand(before, after, Own, blue, Tree(Own).local.x, Blue, 0.24f, "Rename retains ancestor band", notes, result);
+            CheckBand(before, after, Own, blue, Tree(Own).local.x - 16f, Blue, 0.24f, "Rename retains ancestor band", notes, result);
             CompareProtectedRow(before, after, Tree(Own), notes, result);
         }
         else
         {
             if (Cases[caseIndex].selected)
                 Require(Tree(Own).selected, "Native selected state must actually be active.");
-            CheckBand(before, after, Own, blue, Tree(Own).local.x, Blue, 0.24f, "Ordinary Red retains left Blue ancestor band", notes, result);
+            CheckBand(before, after, Own, blue, Tree(Own).local.x - 16f, Blue, 0.24f, "Ordinary Red retains left Blue ancestor band", notes, result);
             CheckBody(before, after, Own, Red, 0.56f, notes, result);
         }
         float outsideRight = Mathf.Min(blue, Tree(Region).viewport.xMax);
@@ -425,6 +425,7 @@ public static class ProjectRegionProbe
     private static void CheckBody(Texture2D before, Texture2D after, string path, Color? tint, float alpha, List<string> notes, CaseResult result)
     {
         Observation row = Tree(path);
+        CheckBand(before, after, path, row.local.x - 16f, row.local.x, tint, alpha, "Foldout column " + path, notes, result);
         CheckBand(before, after, path, row.viewport.xMax - 26, row.viewport.xMax - 20, tint, alpha, "Row body " + path, notes, result);
     }
     private static void CheckBand(Texture2D before, Texture2D after, string path, float left, float right, Color? tint, float alpha, string label, List<string> notes, CaseResult result)

@@ -152,7 +152,7 @@ public static class ProjectSelectionProbe
         {
             object[] args = {node.gameObject, default(Color), false};
             bool found = (bool)hdColors.GetType().GetMethod("TryGetColor", Any).Invoke(hdColors, args);
-            bool paletteColor = (bool)palette.GetMethod("IsPaletteColor", Any).Invoke(null, new object[] {hdData, node.color.Value});
+            bool paletteColor = (bool)palette.GetMethod("IsPaletteColor", Any).Invoke(null, new object[] {node.color.Value});
             Diagnostics.Add("HD " + node.path + ": TryGetColor=" + found + " color=" + args[1] + " region=" + args[2] + "; palette=" + paletteColor + "; scene=" + node.gameObject.scene.path + "; flags=" + node.gameObject.hideFlags + "; icon=" + EditorGUIUtility.GetIconForObject(node.gameObject)?.name);
             Require(found && paletteColor && !string.IsNullOrEmpty(node.gameObject.scene.path) && node.gameObject.hideFlags == HideFlags.None, "HD reference fixture is not renderable.");
         }
@@ -235,6 +235,7 @@ public static class ProjectSelectionProbe
             Vector2 body = new Vector2(340, row.rect.y + 0.5f), corner = new Vector2(row.rect.x + 0.5f, row.rect.y + 0.5f);
             CheckSample(before, after, result, "body/" + index, body, color, alpha);
             CheckSample(before, after, result, "icon/" + index, corner, color, alpha);
+            CheckSample(before, after, result, "foldout/" + index, corner + Vector2.left * 8, color, alpha);
             Require(Diff(Point(after, body), Point(after, corner)) < 0.015f, "Native icon background differs from body: " + job.name + " " + index);
             if (job.alternate)
             {
@@ -247,16 +248,25 @@ public static class ProjectSelectionProbe
             }
             CheckLabel(before, after, row, result);
         }
-        float blueX = rows[Nodes[1].path].rect.x + 3, greenX = rows[Nodes[4].path].rect.x + 3;
+        float blueX = rows[Nodes[1].path].rect.x - 13, greenX = rows[Nodes[4].path].rect.x - 13;
         CheckSample(before, after, result, "band/inherited-blue", new Vector2(blueX, rows[Nodes[2].path].rect.y + 0.5f), Blue, 0.24f);
         CheckSample(before, after, result, "band/own-blue", new Vector2(blueX, rows[Nodes[3].path].rect.y + 0.5f), Blue, 0.24f);
         CheckSample(before, after, result, "band/nested-blue", new Vector2(blueX, rows[Nodes[5].path].rect.y + 0.5f), Blue, 0.24f);
         CheckSample(before, after, result, "band/nested-green", new Vector2(greenX, rows[Nodes[5].path].rect.y + 0.5f), Green, 0.24f);
+        if (!job.alternate)
+        {
+            Rect parent = rows[Nodes[1].path].rect;
+            var tip = new Vector2(parent.x - 7.5f, parent.y + 11.5f);
+            Color pixel = Point(after, tip);
+            Require(Diff(pixel, Point(after, new Vector2(parent.x - 7.5f, parent.y + 0.5f))) > 0.04f,
+                "Expanded foldout must remain visible at its native location");
+            result.checks.Add("Expanded foldout tip is visible at its native position.");
+        }
         if (job.pane == "Project" && !job.alternate)
         {
             Result reference = Results.Last(item => item.pane == "Hierarchy" && item.focused == job.focused && !item.alternate);
             foreach (Sample sample in result.samples) Require(Diff(sample.actual, reference.samples.First(item => item.key == sample.key).actual) < 0.015f, "HD/Project selected background mismatch: " + sample.key);
-            result.checks.Add("All 12 default body/icon/band samples match actual HierarchyDecorator reference within quantization tolerance.");
+            result.checks.Add("All default body/icon/foldout/band samples match actual HierarchyDecorator reference within quantization tolerance.");
         }
     }
     private static void CheckSample(Texture2D before, Texture2D after, Result result, string key, Vector2 point, Color? tint, float alpha)

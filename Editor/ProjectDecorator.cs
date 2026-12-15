@@ -287,7 +287,10 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (paintBackground)
             {
                 Rect viewport = TreeViewport(context);
-                Rect background = new Rect(iconRect.x, iconRect.y, Mathf.Max(0f, viewport.xMax - iconRect.x), iconRect.height);
+                // Include the native foldout column, even on leaves at the same depth.
+                float origin = iconRect.x - iconRect.width;
+                float left = Mathf.Max(viewport.xMin, origin);
+                Rect background = new Rect(left, iconRect.y, Mathf.Max(0f, viewport.xMax - left), iconRect.height);
                 // Keep Unity's existing hover, focus and selection. Tint the same
                 // native background in both panes before the folder region is applied.
                 Color stripe = Color.clear;
@@ -299,7 +302,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     EditorGUI.DrawRect(new Rect(viewport.xMin, iconRect.y, viewport.width, iconRect.height), stripe);
                 }
                 if (settings.decorationsEnabled)
-                    DrawParentRegions(context, gui, item, iconRect);
+                    DrawParentRegions(viewport, gui, item, iconRect, origin);
                 Color tint = Color.clear;
                 if (color.HasValue)
                 {
@@ -453,11 +456,10 @@ namespace VRCLearn.ProjectDecorator.Editor
             return new Rect(scroll.x, 0f, viewport.width, viewport.height);
         }
 
-        private static void DrawParentRegions(BrowserContext context, object gui, object item, Rect iconRect)
+        private static void DrawParentRegions(Rect viewport, object gui, object item, Rect iconRect, float origin)
         {
-            Rect viewport = TreeViewport(context);
             float selfIndent = (float)Call(gui, "GetContentIndent", item);
-            float right = iconRect.x;
+            float right = origin;
             for (object parent = Read(item, "parent"); parent != null && right > viewport.xMin; parent = Read(parent, "parent"))
             {
                 int parentId = (int)Read(parent, "id");
@@ -465,7 +467,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 if (!TryGetExplicitTreeColor(path, out Color tint, out bool region) || !region)
                     continue;
                 float indent = (float)Call(gui, "GetContentIndent", parent);
-                float left = Mathf.Max(viewport.xMin, iconRect.x + indent - selfIndent);
+                float left = Mathf.Max(viewport.xMin, origin + indent - selfIndent);
                 float visibleRight = Mathf.Min(right, viewport.xMax);
                 if (visibleRight > left)
                 {
