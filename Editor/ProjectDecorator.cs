@@ -236,7 +236,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 }
             }
             if (settings.decorationsEnabled && asset.folder)
-                FolderDecorationPopup.HandleRowInput(rect, guid);
+                FolderDecorationPopup.HandleRowInput(rect, guid, browser);
         }
 
         internal static Texture FolderIcon(string guid, FolderDecoration decoration, FolderDecorationPopup.RowPreview preview)

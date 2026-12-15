@@ -236,13 +236,13 @@ namespace ProjectDecoratorValidation
                     {
                         var evt = new Event { type = type, button = 0, clickCount = clickCount, mousePosition = new Vector2(8f, 8f) };
                         Event.current = evt;
-                        handle.Invoke(null, new object[] { new Rect(0f, 0f, 200f, 18f), folderGuid });
+                        handle.Invoke(null, new object[] { new Rect(0f, 0f, 200f, 18f), folderGuid, null });
                         Require(evt.type == type, "Ordinary folder " + type + " with click count " + clickCount + " stays native");
                     }
                 }
                 var altDown = new Event { type = EventType.MouseDown, button = 0, alt = true, mousePosition = new Vector2(8f, 8f) };
                 Event.current = altDown;
-                handle.Invoke(null, new object[] { new Rect(0f, 0f, 200f, 18f), folderGuid });
+                handle.Invoke(null, new object[] { new Rect(0f, 0f, 200f, 18f), folderGuid, null });
                 Require(altDown.type == EventType.Used && (string)pressed.GetValue(null) == folderGuid,
                     "Alt mouse down arms decoration and consumes only that gesture");
                 // Deliberately do not send Alt mouse up: no popup is scheduled in headless validation.

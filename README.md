@@ -18,7 +18,7 @@ Alternatively copy the `Editor` folder and its `.meta` file into `Assets/VRCLear
 
 ## Folder decorations
 
-- **Alt-click a folder's row or thumbnail** to open the palette beside the clicked folder at the pointer position, constrained to the screen bounds. Selection stays unchanged; ordinary folder clicks, double-clicks and dragging retain Unity's native behavior.
+- **Alt-click a folder's row or thumbnail** to open the palette at the right edge of its pane or grid tile, constrained to the screen bounds. Selection stays unchanged; ordinary folder clicks, double-clicks and dragging retain Unity's native behavior.
 - **Folder Color** offers eight built-in swatches. In the content list, thumbnails and bookmarks, it tints the native folder icon. Only the Project tree paints row backgrounds. Hover over a swatch to preview; click to apply and close the palette.
 - **Folder Icon** uses the same grouped icon tiles. In every view, including the Project tree, the chosen icon is a small badge at the bottom-right of the native folder icon. The folder silhouette stays visible.
 - The first tile in each group resets its color or icon independently. Undo/Redo restores each change and its saved personal settings.

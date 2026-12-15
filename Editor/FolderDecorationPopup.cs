@@ -106,7 +106,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private Rect removeMenuRect;
         private bool pressingRemoveOption;
 
-        internal static void HandleRowInput(Rect row, string target)
+        internal static void HandleRowInput(Rect row, string target, EditorWindow browser)
         {
             Event evt = Event.current;
             // Allocate on every event, including Ignore, so the same folder in
@@ -152,7 +152,17 @@ namespace VRCLearn.ProjectDecorator.Editor
                 return;
             }
 
-            Vector2 anchor = GUIUtility.GUIToScreenPoint(evt.mousePosition);
+            Rect item = GUIUtility.GUIToScreenRect(row);
+            Vector2 anchor = new Vector2(item.xMax, item.yMin);
+            if (row.height <= EditorGUIUtility.singleLineHeight + 4f)
+            {
+                Rect tree = (Rect)ProjectDecorator.Read(browser, "m_TreeViewRect");
+                float origin = browser.position.x;
+                bool inTree = Convert.ToInt32(ProjectDecorator.Read(browser, "m_ViewMode")) == 0 ||
+                    GUIUtility.GUIToScreenPoint(evt.mousePosition).x < origin + tree.xMax;
+                Rect pane = inTree ? tree : (Rect)ProjectDecorator.Read(browser, "m_ListAreaRect");
+                anchor.x = origin + pane.xMax;
+            }
             anchor.x += PopupGap;
             evt.Use();
             RunOnNextUpdate(() =>

@@ -220,6 +220,19 @@ public static class ProjectInputProbe
             else if (item.action == "double") current.passed = !current.popupOpened && current.afterFolder == Child;
             else if (item.action == "click") current.passed = !current.popupOpened && current.nativeChildSelected;
             else current.passed = !current.popupOpened;
+            if (current.passed && current.popupOpened)
+            {
+                var popup = (EditorWindow)paletteType.GetField("activePalette", Any).GetValue(null);
+                Rect row = Rows[item.context + "|" + Child].rect;
+                float right = item.context == "grid" ? row.xMax :
+                    ((Rect)browserType.GetField(item.context == "tree" ? "m_TreeViewRect" : "m_ListAreaRect", Any).GetValue(browser)).xMax;
+                Vector2 expected = browser.position.position + new Vector2(right + 4f, row.yMin);
+                Rect desktop = UnityEditorInternal.InternalEditorUtility.GetBoundsOfDesktopAtPoint(expected);
+                expected.x = Mathf.Clamp(expected.x, desktop.xMin, desktop.xMax - popup.position.width);
+                expected.y = Mathf.Clamp(expected.y, desktop.yMin, desktop.yMax - popup.position.height);
+                if (Vector2.Distance(popup.position.position, expected) > 1.5f)
+                    throw new InvalidOperationException($"{item.name}: expected palette at {expected}, got {popup.position.position}");
+            }
             if (!current.passed) current.failure = "Observed popup/target/selection/navigation violates native integration expectation; see event traces.";
             Results.Add(current); ClosePalette(); index++;
             if (index == Tests.Count) { Finish(null); return; }
