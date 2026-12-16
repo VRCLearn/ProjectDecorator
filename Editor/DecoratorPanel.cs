@@ -126,7 +126,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             float width = Mathf.Min(132f, r.width * 0.46f);
             r.y += 2;
             r.height = 18;
-            GUI.Label(new Rect(r.x, r.y, r.width - width - 4, 18), SettingsLocalization.Content(label));
+            GUI.Label(new Rect(r.x, r.y, r.width - width - 4, 18), SettingsLocalization.Content(label, label));
             r.xMin = r.xMax - width;
             return r;
         }

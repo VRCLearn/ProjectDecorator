@@ -275,7 +275,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 }
             }
             if (GUI.Button(link, new GUIContent(compact ? "↗" : "GitHub ↗",
-                SettingsLocalization.Text("GitHub Repository")), EditorStyles.miniButton))
+                SettingsLocalization.Text(home == null ? "GitHub Repository" : "VRCLearn on GitHub")), EditorStyles.miniButton))
                 Application.OpenURL(repository);
         }
 

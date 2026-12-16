@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 ### Changed
 
 - Match HierarchyDecorator tree guides with solid branches and one **Dashed Ancestor Lines** toggle. Previous line style choices are replaced by the new default.
+- Clarify personal folder decorations and bookmark controls in preferences.
 
 ### Fixed
 

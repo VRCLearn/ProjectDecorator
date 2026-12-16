@@ -48,7 +48,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Panel.Toggle("Show Navigation Bar", ref s.navigationEnabled);
                 using (new EditorGUI.DisabledScope(!s.navigationEnabled))
                     Panel.Toggle("Show Bookmark Names", ref s.showBookmarkNames);
-                Panel.Tip("Drag folders to the Project toolbar to bookmark them. Drag bookmarks to reorder.");
+                Panel.Tip("Drag folders to bookmark them. Drag to reorder, middle-click to remove.");
                 Panel.Section("Folder Shortcuts");
                 Panel.Toggle("Enable Folder Shortcuts", ref s.folderShortcuts);
                 using (new EditorGUI.DisabledScope(!s.folderShortcuts))
@@ -64,6 +64,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Panel.Toggle("Enable Folder Decorations", ref s.decorationsEnabled, Text("Alt + Click"));
                 using (new EditorGUI.DisabledScope(!s.decorationsEnabled))
                     Panel.Toggle("Automatic Folder Icons", ref s.automaticIcons);
+                Panel.Tip("Folder colors and icons are personal. Hold Alt when choosing a color to include subfolders.");
                 Panel.Toggle("Show Content Types", ref s.contentHints);
                 Panel.Toggle("Two-Line Grid Names", ref s.twoLineNames);
                 Panel.Section("Project Tree");
