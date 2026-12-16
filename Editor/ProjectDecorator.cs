@@ -50,11 +50,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             Selection.selectionChanged += Repaint;
             ProjectDecoratorSettings.Changed += Repaint;
             ProjectDecoratorData.Changed += Repaint;
-            Undo.undoRedoPerformed += () =>
-            {
-                ProjectDecoratorSettings.instance.RefreshAfterUndo();
-                ProjectDecoratorData.instance.RefreshAfterUndo();
-            };
+            Undo.undoRedoPerformed += () => ProjectDecoratorSettings.instance.RefreshAfterUndo();
             SettingsLocalization.LanguageChanged += Repaint;
             InstallNativeHooks();
             AssemblyReloadEvents.beforeAssemblyReload += RemoveNativeHooks;

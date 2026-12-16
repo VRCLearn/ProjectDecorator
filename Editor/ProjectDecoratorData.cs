@@ -17,19 +17,48 @@ namespace VRCLearn.ProjectDecorator.Editor
         public string icon = string.Empty;
     }
 
+    // Closing an additive scene can discard just its own Undo groups. Store the affected
+    // entries in Unity's history so older edits never restore a whole personal data file.
+    internal abstract class PersonalUndo<T> : ScriptableSingleton<T> where T : PersonalUndo<T>
+    {
+        [SerializeField] private string edit;
+        [NonSerialized] private string applied;
+
+        protected void OnEnable()
+        {
+            applied = edit;
+            Undo.undoRedoPerformed += Replay;
+        }
+
+        protected void OnDisable() => Undo.undoRedoPerformed -= Replay;
+
+        protected static void RecordChange(string label, object before, object after)
+        {
+            var step = instance;
+            step.edit = JsonUtility.ToJson(before);
+            Undo.RecordObject(step, label);
+            step.edit = JsonUtility.ToJson(after);
+            Undo.FlushUndoRecordObjects();
+            step.applied = step.edit;
+        }
+
+        private void Replay()
+        {
+            if (edit == applied) return;
+            applied = edit;
+            Apply(edit);
+        }
+
+        protected abstract void Apply(string value);
+    }
+
     [FilePath("UserSettings/UnityDecorator/ProjectDecorator.Data.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class ProjectDecoratorData : ScriptableSingleton<ProjectDecoratorData>
     {
         [SerializeField] private List<FolderDecoration> decorations = new List<FolderDecoration>();
         [SerializeField] private List<string> folderBookmarks = new List<string>();
 
-        private void OnEnable()
-        {
-            persistedState = EditorJsonUtility.ToJson(this);
-        }
-
         [NonSerialized] private Dictionary<string, FolderDecoration> lookup;
-        [NonSerialized] private string persistedState;
 
         internal static event Action Changed;
         internal IReadOnlyList<string> FolderBookmarks => folderBookmarks;
@@ -72,6 +101,71 @@ namespace VRCLearn.ProjectDecorator.Editor
             Persist();
         }
 
+        private sealed class DecorationUndo : PersonalUndo<DecorationUndo>
+        {
+            [Serializable]
+            private struct Edit
+            {
+                public string guid;
+                public bool editIcon;
+                public string icon;
+                public bool hasColor, region;
+                public Color color;
+            }
+
+            internal static void ColorChange(string label, string guid, FolderDecoration before, Color? after, bool region)
+            {
+                var old = new Edit
+                {
+                    guid = guid, hasColor = before?.hasColor ?? false, region = before?.colorRegion ?? false,
+                    color = before?.color ?? default
+                };
+                var next = new Edit
+                {
+                    guid = guid, hasColor = after.HasValue, region = region, color = after.GetValueOrDefault()
+                };
+                RecordChange(label, old, next);
+            }
+
+            internal static void IconChange(string guid, string before, string after)
+            {
+                RecordChange(SettingsLocalization.Text("Folder Icon"),
+                    new Edit { guid = guid, editIcon = true, icon = before },
+                    new Edit { guid = guid, editIcon = true, icon = after });
+            }
+
+            protected override void Apply(string value)
+            {
+                var edit = JsonUtility.FromJson<Edit>(value);
+                var data = ProjectDecoratorData.instance;
+                if (edit.editIcon)
+                    data.SetIcon(edit.guid, edit.icon);
+                else
+                    data.SetColorRegion(edit.guid, edit.hasColor ? edit.color : (Color?)null, edit.region);
+            }
+        }
+
+        internal void ApplyColor(string guid, Color? color, bool region, string label)
+        {
+            FolderDecoration existing = GetDecoration(guid);
+            bool hasColor = existing != null && existing.hasColor;
+            bool colorRegion = color.HasValue && region;
+            if (hasColor == color.HasValue && (!hasColor ||
+                (existing.colorRegion == colorRegion && existing.color.Equals(color.Value))))
+                return;
+            DecorationUndo.ColorChange(label, guid, existing, color, colorRegion);
+            SetColorRegion(guid, color, colorRegion);
+        }
+
+        internal void ApplyIcon(string guid, string key)
+        {
+            string existing = GetDecoration(guid)?.icon ?? string.Empty;
+            if (existing == key) return;
+            Undo.IncrementCurrentGroup();
+            DecorationUndo.IconChange(guid, existing, key);
+            SetIcon(guid, key);
+        }
+
         private FolderDecoration GetOrCreate(string guid)
         {
             FolderDecoration decoration = GetDecoration(guid);
@@ -103,9 +197,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             return !string.IsNullOrEmpty(guid);
         }
 
-        // Closing an additive scene can discard its Undo groups while leaving older ones intact.
-        // Give Unity the affected bookmarks and their neighbours, never a snapshot of the toolbar.
-        private sealed class BookmarkUndo : ScriptableSingleton<BookmarkUndo>
+        private sealed class BookmarkUndo : PersonalUndo<BookmarkUndo>
         {
             [Serializable]
             private sealed class Edit
@@ -114,17 +206,6 @@ namespace VRCLearn.ProjectDecorator.Editor
                 public string left, right;
                 public bool remove, move;
             }
-
-            [SerializeField] private string edit;
-            [NonSerialized] private string applied;
-
-            private void OnEnable()
-            {
-                applied = edit;
-                Undo.undoRedoPerformed += Replay;
-            }
-
-            private void OnDisable() => Undo.undoRedoPerformed -= Replay;
 
             // A negative position denotes absence. The destination gap precedes removal of a moved item.
             internal static void Record(List<string> list, string[] items, int from, int gap)
@@ -140,21 +221,13 @@ namespace VRCLearn.ProjectDecorator.Editor
                     };
                 }
 
-                var step = instance;
                 string label = from < 0 ? "Add Bookmark" : gap < 0 ? "Remove Bookmark" : "Move Bookmark";
                 Undo.IncrementCurrentGroup();
-                // Only this serialized edit participates in native Undo. The live list may have newer entries.
-                step.edit = JsonUtility.ToJson(At(from, items.Length));
-                Undo.RecordObject(step, SettingsLocalization.Text(label));
-                step.edit = JsonUtility.ToJson(At(gap, 0));
-                Undo.FlushUndoRecordObjects();
-                step.applied = step.edit;
+                RecordChange(SettingsLocalization.Text(label), At(from, items.Length), At(gap, 0));
             }
 
-            private void Replay()
+            protected override void Apply(string edit)
             {
-                if (edit == applied) return;
-                applied = edit;
                 var change = JsonUtility.FromJson<Edit>(edit);
                 if (change?.items == null) return;
                 var store = ProjectDecoratorData.instance;
@@ -229,19 +302,10 @@ namespace VRCLearn.ProjectDecorator.Editor
             Persist();
         }
 
-        internal void RefreshAfterUndo()
-        {
-            if (persistedState == EditorJsonUtility.ToJson(this))
-                return;
-            lookup = null;
-            Persist();
-        }
-
         internal void Persist()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(GetFilePath()));
             Save(true);
-            persistedState = EditorJsonUtility.ToJson(this);
             Changed?.Invoke();
         }
 

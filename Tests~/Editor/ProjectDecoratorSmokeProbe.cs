@@ -186,7 +186,17 @@ namespace ProjectDecoratorValidation
             Require(Bookmarks().Count == 2 && Bookmarks()[1] == childGuid, "Restore the fixture's original two bookmarks");
             if (Application.isBatchMode)
                 CheckClosedSceneUndo(folderGuid, childGuid, file);
-            Undo.ClearUndo(settings);
+            ClearDataUndo();
+        }
+
+        private static void ClearDataUndo()
+        {
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy;
+            foreach (string typeName in new[] { "BookmarkUndo", "DecorationUndo" })
+            {
+                var type = settingsType.GetNestedType(typeName, BindingFlags.NonPublic);
+                Undo.ClearUndo((Object)type.GetProperty("instance", flags).GetValue(null));
+            }
         }
 
         private static void CheckClosedSceneUndo(string folderGuid, string childGuid, string file)
@@ -201,11 +211,20 @@ namespace ProjectDecoratorValidation
             try
             {
                 string later = AssetDatabase.CreateFolder(path, "Later");
+                var palette = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderDecorationPopup, VRCLearn.ProjectDecorator.Editor", true);
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path + "/Texture.asset");
+                string icon = AssetDatabase.AssetPathToGUID(path + "/Texture.asset");
+                Color tint = new Color32(103, 151, 233, 255);
+                PaletteCall(palette, "ApplyColor", folderGuid, tint);
+                PaletteCall(palette, "ApplyIcon", childGuid, texture);
                 Call("MoveBookmark", childGuid, 0);
                 var extra = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
                 try
                 {
                     Call("InsertBookmarks", new[] { later }, 0);
+                    PaletteCall(palette, "ApplyIcon", folderGuid, texture);
+                    PaletteCall(palette, "ApplyColorRegion", childGuid, tint, true);
+                    PaletteCall(palette, "ApplyColor", later, tint);
                 }
                 finally
                 {
@@ -214,9 +233,24 @@ namespace ProjectDecoratorValidation
                 Undo.PerformUndo();
                 Require(Bookmarks().Count == 3 && Bookmarks()[0] == later && Bookmarks()[1] == folderGuid &&
                     File.ReadAllText(file).Contains(later), "Undo an older move keeps a folder added in another scene");
+                Undo.PerformUndo();
+                Require(IconKey(childGuid) == "" && IsRegion(childGuid) && HasColor(childGuid, tint),
+                    "Undo icon retains a later region on the same folder");
+                Undo.PerformUndo();
+                Require(!HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && HasColor(later, tint) &&
+                    File.ReadAllText(file).Contains(icon), "Undo color retains later icon and a separate folder tint");
+                Undo.PerformRedo();
+                Undo.PerformRedo();
+                Require(HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && IsRegion(childGuid) &&
+                    IconKey(childGuid) == icon && HasColor(later, tint), "Redo older decorations without losing later edits");
                 Undo.PerformRedo();
                 Require(Bookmarks().Count == 3 && Bookmarks()[0] == later && Bookmarks()[1] == childGuid,
                     "Redo an older move keeps the later folder in place");
+                foreach (string guid in new[] { folderGuid, childGuid, later })
+                {
+                    Call("SetColor", guid, null);
+                    Call("SetIcon", guid, string.Empty);
+                }
                 Call("RemoveBookmark", later);
                 Call("MoveBookmark", childGuid, 2);
             }
@@ -279,9 +313,8 @@ namespace ProjectDecoratorValidation
             }
             finally
             {
-                // This probe runs only in disposable projects. Clear its own singleton
-                // history so later checks cannot restore fixtures after cleanup.
-                Undo.ClearUndo(settings);
+                // Later checks must not restore this fixture through a pending Undo step.
+                ClearDataUndo();
                 EditorJsonUtility.FromJsonOverwrite(beforeJson, settings);
                 settingsType.GetField("lookup", InstanceFlags).SetValue(settings, null);
                 Call("Persist");
@@ -319,7 +352,7 @@ namespace ProjectDecoratorValidation
             }
             finally
             {
-                Undo.ClearUndo(settings);
+                ClearDataUndo();
                 EditorJsonUtility.FromJsonOverwrite(beforeJson, settings);
                 settingsType.GetField("lookup", InstanceFlags).SetValue(settings, null);
                 Call("Persist");

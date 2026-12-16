@@ -1075,16 +1075,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             Undo.IncrementCurrentGroup();
             string label = SettingsLocalization.Text("Folder Color");
             SharedPalette.Remember(color, label);
-            FolderDecoration existing = settings.GetDecoration(target);
-            bool hasColor = existing != null && existing.hasColor;
-            bool existingRegion = existing != null && existing.colorRegion;
-            bool colorRegion = color.HasValue && region;
-            if (hasColor == color.HasValue && existingRegion == colorRegion &&
-                (!hasColor || existing.color.Equals(color.Value)))
-                return;
-            Undo.RecordObject(settings, label);
-            settings.SetColorRegion(target, color, colorRegion);
-            Undo.FlushUndoRecordObjects();
+            settings.ApplyColor(target, color, region, label);
         }
 
         private static void ApplyIcon(string target, Texture2D texture)
@@ -1108,12 +1099,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     }
                 }
             }
-            ProjectDecoratorData settings = ProjectDecoratorData.instance;
-            if ((settings.GetDecoration(target)?.icon ?? string.Empty) == key) return;
-            Undo.IncrementCurrentGroup();
-            Undo.RecordObject(settings, SettingsLocalization.Text("Folder Icon"));
-            settings.SetIcon(target, key);
-            Undo.FlushUndoRecordObjects();
+            ProjectDecoratorData.instance.ApplyIcon(target, key);
         }
 
 
