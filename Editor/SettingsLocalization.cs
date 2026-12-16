@@ -26,6 +26,10 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static readonly Dictionary<string, string[]> Translations = new Dictionary<string, string[]>
         {
+            { "Alt + Click", new[] { "Alt + クリック", "Alt + 클릭", "Alt + 按一下", "Alt + 单击" } },
+            { "Expand or Collapse", new[] { "展開／折りたたみ", "펼치기 또는 접기", "展開或收合", "展开或折叠" } },
+            { "Isolate Branch", new[] { "対象の枝のみ展開", "선택한 분기만 펼치기", "單獨展開分支", "单独展开分支" } },
+            { "Collapse All Branches", new[] { "すべて折りたたむ", "모두 접기", "全部收合", "全部折叠" } },
             { "Language", new[] { "言語", "언어", "語言", "语言" } },
             { "Restore Default Settings", new[] { "既定の設定に戻す", "기본 설정 복원", "恢復預設設定", "恢复默认设置" } },
             { "Restore", new[] { "元に戻す", "복원", "恢復", "恢复" } },
@@ -68,7 +72,6 @@ namespace VRCLearn.ProjectDecorator.Editor
             { "Dotted", new[] { "点線", "점선", "點線", "点线" } },
             { "Folder Shortcuts", new[] { "フォルダーショートカット", "폴더 단축키", "資料夾快捷鍵", "文件夹快捷键" } },
             { "Enable Folder Shortcuts", new[] { "フォルダーショートカットを有効化", "폴더 단축키 사용", "啟用資料夾快捷鍵", "启用文件夹快捷键" } },
-            { "E expands or collapses the selected folder. Shift+E isolates it. Ctrl/Cmd+Shift+E collapses all folders.", new[] { "E で選択フォルダーを開閉、Shift+E で選択フォルダーのみ展開、Ctrl/Cmd+Shift+E ですべて折りたたみます。", "E로 선택 폴더를 열거나 닫고 Shift+E로 선택 폴더만 펼치고 Ctrl/Cmd+Shift+E로 모두 접습니다.", "E 展開或收合所選資料夾，Shift+E 僅展開所選資料夾，Ctrl/Cmd+Shift+E 全部收合。", "E 展开或折叠选中的文件夹，Shift+E 仅展开选中目录，Ctrl/Cmd+Shift+E 全部折叠。" } },
             { "Show", new[] { "表示", "표시", "顯示", "显示" } },
             { "Decorate Folder", new[] { "フォルダーの装飾", "폴더 꾸미기", "裝飾資料夾", "装饰文件夹" } },
             { "Folder Icon", new[] { "フォルダーアイコン", "폴더 아이콘", "資料夾圖示", "文件夹图标" } },

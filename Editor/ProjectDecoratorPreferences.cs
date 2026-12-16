@@ -40,12 +40,17 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Panel.Tip("Drag folders to the Project toolbar to bookmark them. Drag bookmarks to reorder.");
                 Panel.Section("Folder Shortcuts");
                 Panel.Toggle("Enable Folder Shortcuts", ref s.folderShortcuts);
-                Panel.Tip("E expands or collapses the selected folder. Shift+E isolates it. Ctrl/Cmd+Shift+E collapses all folders.");
+                using (new EditorGUI.DisabledScope(!s.folderShortcuts))
+                {
+                    Panel.Shortcut("Expand or Collapse", "E");
+                    Panel.Shortcut("Isolate Branch", "Shift + E");
+                    Panel.Shortcut("Collapse All Branches", Application.platform == RuntimePlatform.OSXEditor ? "Cmd + Shift + E" : "Ctrl + Shift + E");
+                }
             }
             else
             {
                 Panel.Section("Folder Decorations");
-                Panel.Toggle("Enable Folder Decorations", ref s.decorationsEnabled);
+                Panel.Toggle("Enable Folder Decorations", ref s.decorationsEnabled, Text("Alt + Click"));
                 using (new EditorGUI.DisabledScope(!s.decorationsEnabled))
                     Panel.Toggle("Automatic Folder Icons", ref s.automaticIcons);
                 Panel.Toggle("Show Content Types", ref s.contentHints);
