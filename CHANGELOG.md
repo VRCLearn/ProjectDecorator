@@ -1,6 +1,27 @@
 # Changelog
 
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Choose whether to display folder names alongside bookmark icons.
+
+### Changed
+
+- Use the same folder icon rendering for bookmarks and the Project window.
+
+### Fixed
+
+- Align tree colors and ancestor bands with the foldout controls.
+- Apply folder colors using Unity's native alpha masks and preserve corner badges.
+
 ## [1.0.0] - 2026-12-15
+
+### Changed
 
 - Declare VRCIcons 1.0.0 or later as a VPM dependency. UPM installation remains independent.
 - Keep folder decorations visible during renaming and reserve space for content icons using the original folder name. The icons stay clear of the vertical scrollbar.
@@ -46,6 +67,9 @@ The Project toolbar replaces the separate ProjectDecorator Favorites window and 
 - Independent Editor-only installation through UPM, VPM or UnityPackage, with personal UserSettings storage.
 - Official-template VPM installation website, verified package index and automated release workflows.
 
-[0.2.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.2.0
-[0.1.1]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.1
+[Unreleased]: https://github.com/VRCLearn/ProjectDecorator/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.0.0...1.1.0
+[1.0.0]: https://github.com/VRCLearn/ProjectDecorator/compare/0.2.0...1.0.0
+[0.2.0]: https://github.com/VRCLearn/ProjectDecorator/compare/0.1.1...0.2.0
+[0.1.1]: https://github.com/VRCLearn/ProjectDecorator/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/VRCLearn/ProjectDecorator/releases/tag/0.1.0
