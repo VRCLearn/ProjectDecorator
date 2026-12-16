@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -183,7 +184,47 @@ namespace ProjectDecoratorValidation
             for (int i = 0; i < 4; i++) Undo.PerformUndo();
             Undo.PerformUndo();
             Require(Bookmarks().Count == 2 && Bookmarks()[1] == childGuid, "Restore the fixture's original two bookmarks");
+            if (Application.isBatchMode)
+                CheckClosedSceneUndo(folderGuid, childGuid, file);
             Undo.ClearUndo(settings);
+        }
+
+        private static void CheckClosedSceneUndo(string folderGuid, string childGuid, string file)
+        {
+            // Unity requires a saved main scene before it will open an additive scene.
+            string path = AssetDatabase.GUIDToAssetPath(folderGuid);
+            var active = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            bool untitled = string.IsNullOrEmpty(active.path);
+            if (untitled)
+                Require(!active.isDirty && EditorSceneManager.SaveScene(active, path + "/Bookmarks.unity"),
+                    "Save the clean batch scene inside the fixture");
+            try
+            {
+                string later = AssetDatabase.CreateFolder(path, "Later");
+                Call("MoveBookmark", childGuid, 0);
+                var extra = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                try
+                {
+                    Call("InsertBookmarks", new[] { later }, 0);
+                }
+                finally
+                {
+                    EditorSceneManager.CloseScene(extra, true);
+                }
+                Undo.PerformUndo();
+                Require(Bookmarks().Count == 3 && Bookmarks()[0] == later && Bookmarks()[1] == folderGuid &&
+                    File.ReadAllText(file).Contains(later), "Undo an older move keeps a folder added in another scene");
+                Undo.PerformRedo();
+                Require(Bookmarks().Count == 3 && Bookmarks()[0] == later && Bookmarks()[1] == childGuid,
+                    "Redo an older move keeps the later folder in place");
+                Call("RemoveBookmark", later);
+                Call("MoveBookmark", childGuid, 2);
+            }
+            finally
+            {
+                if (untitled)
+                    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            }
         }
 
         private static void CheckUserDecorationUndo(string folderGuid, Texture2D texture, string textureGuid)

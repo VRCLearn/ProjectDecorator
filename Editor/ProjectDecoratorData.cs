@@ -103,10 +103,87 @@ namespace VRCLearn.ProjectDecorator.Editor
             return !string.IsNullOrEmpty(guid);
         }
 
-        private void RecordBookmarkChange(string action)
+        // Closing an additive scene can discard its Undo groups while leaving older ones intact.
+        // Give Unity the affected bookmarks and their neighbours, never a snapshot of the toolbar.
+        private sealed class BookmarkUndo : ScriptableSingleton<BookmarkUndo>
         {
-            Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(this, SettingsLocalization.Text(action));
+            [Serializable]
+            private sealed class Edit
+            {
+                public string[] items;
+                public string left, right;
+                public bool remove, move;
+            }
+
+            [SerializeField] private string edit;
+            [NonSerialized] private string applied;
+
+            private void OnEnable()
+            {
+                applied = edit;
+                Undo.undoRedoPerformed += Replay;
+            }
+
+            private void OnDisable() => Undo.undoRedoPerformed -= Replay;
+
+            // A negative position denotes absence. The destination gap precedes removal of a moved item.
+            internal static void Record(List<string> list, string[] items, int from, int gap)
+            {
+                Edit At(int position, int skip)
+                {
+                    int next = position + skip;
+                    return new Edit
+                    {
+                        items = items, remove = position < 0, move = from >= 0 && gap >= 0,
+                        left = position > 0 ? list[position - 1] : null,
+                        right = position >= 0 && next < list.Count ? list[next] : null
+                    };
+                }
+
+                var step = instance;
+                string label = from < 0 ? "Add Bookmark" : gap < 0 ? "Remove Bookmark" : "Move Bookmark";
+                Undo.IncrementCurrentGroup();
+                // Only this serialized edit participates in native Undo. The live list may have newer entries.
+                step.edit = JsonUtility.ToJson(At(from, items.Length));
+                Undo.RecordObject(step, SettingsLocalization.Text(label));
+                step.edit = JsonUtility.ToJson(At(gap, 0));
+                Undo.FlushUndoRecordObjects();
+                step.applied = step.edit;
+            }
+
+            private void Replay()
+            {
+                if (edit == applied) return;
+                applied = edit;
+                var change = JsonUtility.FromJson<Edit>(edit);
+                if (change?.items == null) return;
+                var store = ProjectDecoratorData.instance;
+                var list = store.folderBookmarks;
+                int Find(string entry) => entry == null ? -1 : list.FindIndex(item => item == entry);
+                var insert = new List<string>();
+                foreach (var entry in change.items)
+                {
+                    int index = Find(entry);
+                    if (change.remove)
+                    {
+                        if (index >= 0) list.RemoveAt(index);
+                    }
+                    else if (change.move)
+                    {
+                        if (index < 0) continue;
+                        insert.Add(list[index]);
+                        list.RemoveAt(index);
+                    }
+                    else if (index < 0) insert.Add(entry);
+                }
+                if (insert.Count != 0)
+                {
+                    int next = Find(change.right);
+                    int previous = Find(change.left);
+                    list.InsertRange(next >= 0 ? next : previous >= 0 ? previous + 1 : list.Count, insert);
+                }
+                store.Persist();
+            }
         }
 
         internal bool InsertBookmarks(IEnumerable<string> guids, int index)
@@ -120,8 +197,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
             if (added.Count == 0)
                 return false;
-            RecordBookmarkChange("Add Bookmark");
-            folderBookmarks.InsertRange(Mathf.Clamp(index, 0, folderBookmarks.Count), added);
+            index = Mathf.Clamp(index, 0, folderBookmarks.Count);
+            BookmarkUndo.Record(folderBookmarks, added.ToArray(), -1, index);
+            folderBookmarks.InsertRange(index, added);
             Persist();
             return true;
         }
@@ -131,7 +209,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             int index = folderBookmarks.IndexOf(guid);
             if (index < 0)
                 return;
-            RecordBookmarkChange("Remove Bookmark");
+            BookmarkUndo.Record(folderBookmarks, new[] { guid }, index, -1);
             folderBookmarks.RemoveAt(index);
             Persist();
         }
@@ -145,7 +223,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             int next = gap > current ? gap - 1 : gap;
             if (next == current)
                 return;
-            RecordBookmarkChange("Move Bookmark");
+            BookmarkUndo.Record(folderBookmarks, new[] { guid }, current, gap);
             folderBookmarks.RemoveAt(current);
             folderBookmarks.Insert(next, guid);
             Persist();

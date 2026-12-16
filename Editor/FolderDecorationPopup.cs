@@ -1082,8 +1082,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (hasColor == color.HasValue && existingRegion == colorRegion &&
                 (!hasColor || existing.color.Equals(color.Value)))
                 return;
-            Undo.RegisterCompleteObjectUndo(settings, label);
+            Undo.RecordObject(settings, label);
             settings.SetColorRegion(target, color, colorRegion);
+            Undo.FlushUndoRecordObjects();
         }
 
         private static void ApplyIcon(string target, Texture2D texture)
@@ -1110,8 +1111,9 @@ namespace VRCLearn.ProjectDecorator.Editor
             ProjectDecoratorData settings = ProjectDecoratorData.instance;
             if ((settings.GetDecoration(target)?.icon ?? string.Empty) == key) return;
             Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(settings, SettingsLocalization.Text("Folder Icon"));
+            Undo.RecordObject(settings, SettingsLocalization.Text("Folder Icon"));
             settings.SetIcon(target, key);
+            Undo.FlushUndoRecordObjects();
         }
 
 
