@@ -279,6 +279,19 @@ public static class ProjectRegionProbe
             labelHeight = context == "grid" ? GUI.skin.FindStyle("ProjectBrowserGridLabel").fixedHeight : row.height,
             nativeTextureWidth = nativeTexture == null ? 0 : nativeTexture.width, nativeTextureHeight = nativeTexture == null ? 0 : nativeTexture.height};
     }
+    private static void CheckCaptureState(string stage)
+    {
+        Case item = Cases[caseIndex];
+        string path = (string)browserType.GetMethod("GetActiveFolderPath", Any, null, Type.EmptyTypes, null).Invoke(browser, null);
+        EditorWindow focused = EditorWindow.focusedWindow;
+        bool renaming = Rows.TryGetValue("tree|" + Own, out Observation row) && row.renaming;
+        string details = item.name + " " + stage + " folder=" + path +
+            " focus=" + (focused ? focused.GetType().Name : "none") + " renaming=" + renaming +
+            " text=" + EditorGUIUtility.editingTextField + " selection=" + AssetDatabase.GetAssetPath(Selection.activeObject);
+        Checks.Add(details);
+        Require(path == item.folder && focused == browser && renaming == item.rename,
+            "ProjectBrowser changed before comparison. Expected " + item.folder + " rename=" + item.rename + ". " + details);
+    }
     private static void Tick()
     {
         if (inspectorHost != null) inspectorHost.Repaint();
@@ -289,12 +302,14 @@ public static class ProjectRegionProbe
             if (phase == 0) { ConfigureBrowser(); phase = 1; next = EditorApplication.timeSinceStartup + 2; return; }
             if (phase == 1)
             {
+                CheckCaptureState("native");
                 native = Capture();
                 File.WriteAllBytes(Path.Combine(output, "native-" + Cases[caseIndex].name + ".png"), native.EncodeToPNG());
                 baselineRows = new Dictionary<string, Observation>(Rows);
                 Rows.Clear(); SetEnabled(true); browser.Repaint();
                 phase = 2; next = EditorApplication.timeSinceStartup + 1.5; return;
             }
+            CheckCaptureState("decorated");
             Texture2D decorated = Capture();
             Type decorator = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecorator, VRCLearn.ProjectDecorator.Editor", true);
             Delegate[] delayed = EditorApplication.delayCall?.GetInvocationList() ?? new Delegate[0];
