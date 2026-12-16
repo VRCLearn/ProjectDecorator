@@ -16,6 +16,40 @@ namespace ProjectDecoratorValidation
         private static int checks;
         private static bool inputChecksRun;
 
+        private static void CheckPreferenceReset()
+        {
+            const string file = "UserSettings/UnityDecorator/ProjectDecorator.Settings.asset";
+            var type = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorSettings, VRCLearn.ProjectDecorator.Editor", true);
+            var prefs = (UnityEngine.Object)type.GetProperty("instance",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.FlattenHierarchy).GetValue(null);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            string original = EditorJsonUtility.ToJson(prefs);
+            try
+            {
+                using (var serialized = new SerializedObject(prefs))
+                {
+                    serialized.FindProperty("navigationEnabled").boolValue = false;
+                    serialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+                type.GetMethod("Persist", flags).Invoke(prefs, null);
+                string custom = File.ReadAllText(file);
+                type.GetMethod("RestoreDefaults", flags).Invoke(prefs, null);
+                Undo.FlushUndoRecordObjects();
+                string reset = File.ReadAllText(file);
+                Require(custom != reset, "Restore preferences changes navigation");
+                Undo.PerformUndo();
+                Require(File.ReadAllText(file) == custom, "Undo preferences reset persists to disk");
+                Undo.PerformRedo();
+                Require(File.ReadAllText(file) == reset, "Redo preferences reset persists to disk");
+            }
+            finally
+            {
+                Undo.ClearUndo(prefs);
+                EditorJsonUtility.FromJsonOverwrite(original, prefs);
+                type.GetMethod("Persist", flags).Invoke(prefs, null);
+            }
+        }
+
         public static void Run()
         {
             settingsType = Type.GetType("VRCLearn.ProjectDecorator.Editor.ProjectDecoratorData, VRCLearn.ProjectDecorator.Editor", true);
@@ -28,6 +62,7 @@ namespace ProjectDecoratorValidation
             inputChecksRun = false;
             try
             {
+                CheckPreferenceReset();
                 settingsType.GetField("folderBookmarks", InstanceFlags).SetValue(settings, new List<string>());
                 settingsType.GetField("decorations", InstanceFlags).SetValue(settings, Activator.CreateInstance(settingsType.GetField("decorations", InstanceFlags).FieldType));
                 settingsType.GetField("lookup", InstanceFlags).SetValue(settings, null);

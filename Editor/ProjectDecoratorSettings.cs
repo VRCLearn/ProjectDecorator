@@ -32,6 +32,8 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         internal void RestoreDefaults()
         {
+            Undo.IncrementCurrentGroup();
+            Undo.RecordObject(this, SettingsLocalization.Text("Restore Default Settings"));
             decorationsEnabled = true;
             navigationEnabled = true;
             showBookmarkNames = true;

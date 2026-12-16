@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Fixed
 
+- Undo and redo preference changes and resets independently of other edits. Restored preferences are saved to disk.
 - Adding, moving, or removing folder bookmarks now has its own Undo step. Undo and Redo keep unrelated colors and icons intact.
 
 ## [1.2.0] - 2026-12-16

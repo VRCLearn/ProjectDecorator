@@ -30,6 +30,17 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             var s = ProjectDecoratorSettings.instance;
             int page = Panel.Begin(Restore);
+            switch (Event.current.type)
+            {
+                case EventType.MouseDown:
+                case EventType.MouseDrag:
+                case EventType.MouseUp:
+                case EventType.KeyDown:
+                case EventType.ExecuteCommand:
+                case EventType.DragPerform:
+                    Undo.RecordObject(s, Name);
+                    break;
+            }
             EditorGUI.BeginChangeCheck();
             if (page == 0)
             {
@@ -66,8 +77,9 @@ namespace VRCLearn.ProjectDecorator.Editor
         [MenuItem(Root + "Restore Default Settings…", false, Order + 2)]
         private static void Restore()
         {
-            if (EditorUtility.DisplayDialog(Text("Restore Default Settings"), Text("Restore the default Project settings?"),
-                Text("Restore"), Text("Cancel")))
+            if (EditorUtility.DisplayDialog(Text("Restore Default Settings"),
+                    string.Format(Text("Restore the default settings for {0}? Your data, language and other tools’ settings will be kept."), Name),
+                    Text("Restore"), Text("Cancel")))
                 ProjectDecoratorSettings.instance.RestoreDefaults();
         }
 

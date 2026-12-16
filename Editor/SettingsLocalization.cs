@@ -76,7 +76,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             { "Decorate Folder", new[] { "フォルダーの装飾", "폴더 꾸미기", "裝飾資料夾", "装饰文件夹" } },
             { "Folder Icon", new[] { "フォルダーアイコン", "폴더 아이콘", "資料夾圖示", "文件夹图标" } },
             { "Project Settings", new[] { "Project 設定", "Project 설정", "Project 設定", "Project 设置" } },
-            { "Restore the default Project settings?", new[] { "Project の設定を既定値に戻しますか？", "Project 기본 설정을 복원할까요?", "要恢復 Project 的預設設定嗎？", "要恢复 Project 的默认设置吗？" } },
+            { "Restore the default settings for {0}? Your data, language and other tools’ settings will be kept.", new[] { "{0} の設定を既定に戻しますか？データ、言語、他のツールの設定は保持されます。", "{0} 설정을 기본값으로 복원할까요? 데이터, 언어 및 다른 도구의 설정은 유지됩니다.", "要恢復 {0} 的預設設定嗎？將保留個人資料、語言和其他工具的設定。", "要恢复 {0} 的默认设置吗？将保留个人数据、语言和其他工具的设置。" } },
             { "Personal project settings", new[] { "プロジェクトごとの個人設定", "프로젝트별 개인 설정", "專案個人設定", "项目个人设置" } },
             { "Folder Decorations", new[] { "フォルダー装飾", "폴더 꾸미기", "資料夾裝飾", "文件夹装饰" } },
             { "Enable Folder Decorations", new[] { "フォルダー装飾を有効化", "폴더 꾸미기 활성화", "啟用資料夾裝飾", "启用文件夹装饰" } },
