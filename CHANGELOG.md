@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
-- Save shared swatches, custom icons and the last selected color outside Unity’s Undo history. Undo and Redo still apply to colors and icons assigned to folders.
+- Save shared swatches, custom icons and the last selected color outside Unity’s Undo history. Undo and Redo still apply to colors and icons assigned to folders. When mixing versions, undoing a palette edit recorded by a previous release can still restore the entire palette.
 - Match HierarchyDecorator tree guides with solid branches and one **Dashed Ancestor Lines** toggle. Previous line style choices are replaced by the new default.
 - Clarify personal folder decorations and bookmark controls in preferences.
 

@@ -95,6 +95,10 @@ Select the **UnityDecorator** parent in Preferences to set the shared language, 
 
 HierarchyDecorator, ProjectDecorator and AnimationDecorator share custom swatches and the last selected color in `UserSettings/UnityDecorator/UnityDecorator.Palette.json`. HierarchyDecorator and ProjectDecorator also share custom texture GUIDs. Each package works independently. Right-click a custom swatch or icon to remove it from the palette. Applied colors and icons stay in place. Palette edits and the last selected color are saved immediately, outside Unity's Undo history. Undo and Redo affect the color or icon assigned to the folder.
 
+> **Mixed versions**
+>
+> HierarchyDecorator 2.2.0, ProjectDecorator 1.2.0 and AnimationDecorator 1.0.0 record the entire palette in Undo. Undoing one of those older steps can also remove swatches or icons added afterward by an updated tool. For predictable Undo behavior, update all installed tools that share the palette before editing it.
+
 Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.Settings.asset`. Folder bookmarks, colors and icons are saved separately in `UserSettings/UnityDecorator/ProjectDecorator.Data.asset`. Restoring preferences leaves personal data intact. No scene, prefab or runtime component is added. Unity's usual `UserSettings` Git exclusion keeps this data personal. Uninstalling the package does not delete these files.
 
 Saved colors tint the native folder icon in content views and the background in the tree; saved icons appear as corner badges. Existing colors default to own-folder mode.
