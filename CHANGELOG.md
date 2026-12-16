@@ -4,6 +4,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
+### Added
+
+- Show localized keyboard shortcut badges in ProjectDecorator preferences.
+
+### Changed
+
+- Use UnityDecorator to host the shared preferences page when installed.
+- Keep the ProjectDecorator commands in a consistent order near the end of the Tools menu.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added
@@ -67,7 +78,8 @@ The Project toolbar replaces the separate ProjectDecorator Favorites window and 
 - Independent Editor-only installation through UPM, VPM or UnityPackage, with personal UserSettings storage.
 - Official-template VPM installation website, verified package index and automated release workflows.
 
-[Unreleased]: https://github.com/VRCLearn/ProjectDecorator/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/VRCLearn/ProjectDecorator/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/VRCLearn/ProjectDecorator/compare/0.2.0...1.0.0
 [0.2.0]: https://github.com/VRCLearn/ProjectDecorator/compare/0.1.1...0.2.0
