@@ -153,6 +153,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (hasColor == color.HasValue && (!hasColor ||
                 (existing.colorRegion == colorRegion && existing.color.Equals(color.Value))))
                 return;
+            Undo.IncrementCurrentGroup();
             DecorationUndo.ColorChange(label, guid, existing, color, colorRegion);
             SetColorRegion(guid, color, colorRegion);
         }

@@ -153,7 +153,7 @@ namespace ProjectDecoratorValidation
             const string file = "UserSettings/UnityDecorator/ProjectDecorator.Data.asset";
             Type shared = Type.GetType("VRCLearn.ProjectDecorator.Editor.SharedPalette, VRCLearn.ProjectDecorator.Editor", true);
             Color Last() => (Color)shared.GetProperty("LastColor", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
-            string Snapshot() => EditorJsonUtility.ToJson(settings) + "\n" + File.ReadAllText(file) + Last();
+            string Snapshot() => EditorJsonUtility.ToJson(settings) + "\n" + File.ReadAllText(file);
             Call("RemoveBookmark", childGuid);
             string initial = Snapshot();
             Type palette = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderDecorationPopup, VRCLearn.ProjectDecorator.Editor", true);
@@ -174,7 +174,7 @@ namespace ProjectDecoratorValidation
             foreach (var state in new[] { moved, added, colored, initial })
             {
                 Undo.PerformUndo();
-                Require(Snapshot() == state, "One undo restores just one edit in memory and on disk");
+                Require(Snapshot() == state && Last() == tint, "Undo only the target edit and retain the recent color");
             }
             foreach (var state in new[] { colored, added, moved, removed })
             {
@@ -219,7 +219,7 @@ namespace ProjectDecoratorValidation
                 string laterPath = path + "/Later/Other.asset";
                 Require(AssetDatabase.CopyAsset(path + "/Texture.asset", laterPath), "Create later palette texture");
                 string laterIcon = AssetDatabase.AssetPathToGUID(laterPath);
-                PaletteCall(shared, "AddIcon", icon, "Earlier icon");
+                PaletteCall(shared, "AddIcon", icon);
                 Color tint = new Color32(103, 151, 233, 255);
                 PaletteCall(palette, "ApplyColor", folderGuid, tint);
                 PaletteCall(palette, "ApplyIcon", childGuid, texture);
@@ -231,7 +231,7 @@ namespace ProjectDecoratorValidation
                     PaletteCall(palette, "ApplyIcon", folderGuid, texture);
                     PaletteCall(palette, "ApplyColorRegion", childGuid, tint, true);
                     PaletteCall(palette, "ApplyColor", later, tint);
-                    PaletteCall(shared, "AddIcon", laterIcon, "Later icon");
+                    PaletteCall(shared, "AddIcon", laterIcon);
                 }
                 finally
                 {
@@ -246,10 +246,7 @@ namespace ProjectDecoratorValidation
                 Undo.PerformUndo();
                 Require(!HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && HasColor(later, tint) &&
                     File.ReadAllText(file).Contains(icon), "Undo color retains later icon and a separate folder tint");
-                Undo.PerformUndo();
-                Require(!icons.Contains(icon) && icons.Contains(laterIcon), "Undo palette addition keeps the later texture");
-                Undo.PerformRedo();
-                Require(icons.Contains(icon) && icons.Contains(laterIcon), "Redo earlier texture without replacing the later texture");
+                Require(icons.Contains(icon) && icons.Contains(laterIcon), "Undoing folder edits leaves both palette textures intact");
                 Undo.PerformRedo();
                 Undo.PerformRedo();
                 Require(HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && IsRegion(childGuid) &&
@@ -296,7 +293,7 @@ namespace ProjectDecoratorValidation
                 string bothFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
 
                 Undo.PerformUndo();
-                Require(!InPalette(), "Undo reverses the texture pick and its application together");
+                Require(InPalette(), "Undo clears the folder icon without removing the shared texture");
                 Require(EditorJsonUtility.ToJson(settings) == colorJson && HasColor(folderGuid, color), "Undo icon restores prior color-only state");
                 Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == colorFile, "Undo icon persists restored personal settings");
                 Undo.PerformRedo();

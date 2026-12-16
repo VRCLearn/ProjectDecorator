@@ -546,7 +546,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (!isNew && color.Equals(SharedPalette.LastColor))
                 return;
 
-            SharedPalette.Add(SettingsLocalization.Text("Add Color…"), color, isNew ? new[] { color } : null, null);
+            if (isNew) colors.Add(color);
+            SharedPalette.SaveChanges(color);
         }
 
         private void DrawIcons(Texture2D current, PaletteLayout layout, ref RowPreview hovered)
@@ -1036,11 +1037,8 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static void ApplyProjectIcon(string target, Texture2D texture)
         {
             string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(texture));
-            Undo.IncrementCurrentGroup();
-            int group = Undo.GetCurrentGroup();
-            SharedPalette.AddIcon(guid, SettingsLocalization.Text("Folder Icon"));
+            SharedPalette.AddIcon(guid);
             ApplyIcon(target, texture);
-            Undo.CollapseUndoOperations(group);
         }
 
         private static bool IsProjectTexture(Texture2D texture)
@@ -1062,11 +1060,8 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             if (!IsEditable(target))
                 return;
-            ProjectDecoratorData settings = ProjectDecoratorData.instance;
-            Undo.IncrementCurrentGroup();
-            string label = SettingsLocalization.Text("Folder Color");
-            SharedPalette.Remember(color, label);
-            settings.ApplyColor(target, color, region, label);
+            SharedPalette.Remember(color);
+            ProjectDecoratorData.instance.ApplyColor(target, color, region, SettingsLocalization.Text("Folder Color"));
         }
 
         private static void ApplyIcon(string target, Texture2D texture)
