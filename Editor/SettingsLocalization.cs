@@ -64,12 +64,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             { "Two-Line Grid Names", new[] { "グリッド名を2行で表示", "그리드 이름 두 줄 표시", "網格名稱顯示兩行", "网格名称显示两行" } },
             { "Hierarchy Lines", new[] { "階層線", "계층 구조 선", "階層連接線", "层级连接线" } },
             { "Line Color", new[] { "線の色", "선 색상", "線條顏色", "线条颜色" } },
-            { "Direct Branches", new[] { "親子の接続線", "부모와 자식 연결선", "父子連線", "父子连线" } },
-            { "Ancestor Lines", new[] { "上位階層の線", "상위 계층 선", "上層引導線", "上层引导线" } },
+            { "Dashed Ancestor Lines", new[] { "上位階層の線を破線にする", "상위 계층 선을 파선으로 표시", "上層引導線使用虛線", "上层引导线使用虚线" } },
             { "Horizontal Lines", new[] { "横線を表示", "가로선 표시", "顯示橫線", "显示横线" } },
-            { "Solid", new[] { "実線", "실선", "實線", "实线" } },
-            { "Dashed", new[] { "破線", "파선", "虛線", "虚线" } },
-            { "Dotted", new[] { "点線", "점선", "點線", "点线" } },
             { "Folder Shortcuts", new[] { "フォルダーショートカット", "폴더 단축키", "資料夾快捷鍵", "文件夹快捷键" } },
             { "Enable Folder Shortcuts", new[] { "フォルダーショートカットを有効化", "폴더 단축키 사용", "啟用資料夾快捷鍵", "启用文件夹快捷键" } },
             { "Show", new[] { "表示", "표시", "顯示", "显示" } },
@@ -100,7 +96,6 @@ namespace VRCLearn.ProjectDecorator.Editor
         };
 
         private static readonly Dictionary<string, GUIContent> Contents = new Dictionary<string, GUIContent>();
-        private static readonly Dictionary<string, GUIContent[]> EnumContents = new Dictionary<string, GUIContent[]>();
         private static SettingsLanguage language = SettingsLanguage.Auto;
         private static SettingsLanguage automaticLanguage = SettingsLanguage.English;
 
@@ -206,19 +201,6 @@ namespace VRCLearn.ProjectDecorator.Editor
             GUIContent content = Content(string.Empty, tooltip);
             content.image = EditorGUIUtility.IconContent(icon).image;
             return content;
-        }
-
-        internal static GUIContent[] EnumLabels(string[] names)
-        {
-            string key = string.Join("\0", names);
-            if (!EnumContents.TryGetValue(key, out GUIContent[] labels))
-            {
-                labels = new GUIContent[names.Length];
-                for (int i = 0; i < names.Length; i++)
-                    labels[i] = Content(names[i]);
-                EnumContents.Add(key, labels);
-            }
-            return labels;
         }
     }
 }

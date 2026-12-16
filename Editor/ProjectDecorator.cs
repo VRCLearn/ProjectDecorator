@@ -376,18 +376,18 @@ namespace VRCLearn.ProjectDecorator.Editor
                         break;
                     if (child != item)
                     {
-                        DrawTreeSegment(x, icon.y, icon.yMax, false, settings.ancestorStyle, pixel);
+                        DrawTreeSegment(x, icon.y, icon.yMax, false, pixel, settings.dashedAncestors);
                         continue;
                     }
 
                     bool first = siblings[0]?.id == child.id;
                     float top = first ? icon.y - Mathf.Max(0f, icon.height * 0.5f - 4f) : icon.y;
-                    DrawTreeSegment(x, top, last ? icon.center.y : icon.yMax, false, settings.branchStyle, pixel);
+                    DrawTreeSegment(x, top, last ? icon.center.y : icon.yMax, false, pixel);
                     if (settings.horizontalLines)
                     {
                         // The continuing stem already owns the junction pixel.
                         float end = item.hasChildren ? foldout - 6f : icon.x - 3f;
-                        DrawTreeSegment(icon.center.y, last ? x : x + pixel, end, true, settings.branchStyle, pixel);
+                        DrawTreeSegment(icon.center.y, last ? x : x + pixel, end, true, pixel);
                     }
                 }
             }
@@ -397,7 +397,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
         }
 
-        private static void DrawTreeSegment(float axis, float start, float end, bool horizontal, TreeLineStyle style, float pixel)
+        private static void DrawTreeSegment(float axis, float start, float end, bool horizontal, float pixel, bool dashed = false)
         {
             axis = Mathf.Round(axis / pixel) * pixel;
             start = Mathf.Round(start / pixel) * pixel;
@@ -405,13 +405,13 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (length <= 0f)
                 return;
             Rect rect = horizontal ? new Rect(start, axis, length, pixel) : new Rect(axis, start, pixel, length);
-            if (style == TreeLineStyle.Solid)
+            if (!dashed)
             {
                 GUI.DrawTexture(rect, EditorGUIUtility.whiteTexture);
                 return;
             }
 
-            // Repeat one opaque texel and one gap in either direction in a single draw.
+            // Repeat one opaque texel and one gap along the ancestor column in a single draw.
             if (treeLinePattern == null)
             {
                 treeLinePattern = new Texture2D(2, 2, TextureFormat.RGBA32, false)
@@ -426,8 +426,8 @@ namespace VRCLearn.ProjectDecorator.Editor
                 treeLinePattern.SetPixel(1, 0, Color.clear);
                 treeLinePattern.Apply(false, true);
             }
-            float repeats = length / (style == TreeLineStyle.Dotted ? 2f : 4f);
-            Rect uv = horizontal ? new Rect(0f, 0.5f, repeats, 0.5f) : new Rect(0f, 1f - repeats, 0.5f, repeats);
+            float repeats = length / 4f;
+            Rect uv = new Rect(0f, 1f - repeats, 0.5f, repeats);
             GUI.DrawTextureWithTexCoords(rect, treeLinePattern, uv);
         }
 

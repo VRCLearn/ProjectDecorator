@@ -279,18 +279,16 @@ public static class ProjectNavigationProbe
         window.Repaint();
         yield return 1f;
         Capture("visual");
-        var branch = Settings.GetField("branchStyle", Any);
-        var ancestor = Settings.GetField("ancestorStyle", Any);
+        var dashed = Settings.GetField("dashedAncestors", Any);
         var horizontal = Settings.GetField("horizontalLines", Any);
         var lineColor = Settings.GetField("treeLineColor", Any);
-        Check(branch.GetValue(settings).ToString() == "Solid" && ancestor.GetValue(settings).ToString() == "Dash"
+        Check((bool)dashed.GetValue(settings)
             && (bool)horizontal.GetValue(settings) && (Color)lineColor.GetValue(settings) == Color.grey, "Hierarchy line defaults");
-        branch.SetValue(settings, Enum.Parse(branch.FieldType, "Dash"));
-        ancestor.SetValue(settings, Enum.Parse(ancestor.FieldType, "Dotted"));
+        dashed.SetValue(settings, false);
         lineColor.SetValue(settings, new Color(0.36f, 0.8f, 1f));
         window.Repaint();
         yield return 0.4f;
-        Capture("line-styles");
+        Capture("line-solid");
         horizontal.SetValue(settings, false);
         window.Repaint();
         yield return 0.4f;
@@ -300,8 +298,7 @@ public static class ProjectNavigationProbe
         yield return 0.4f;
         Capture("line-off");
         Settings.GetField("treeLines", Any).SetValue(settings, true);
-        branch.SetValue(settings, Enum.Parse(branch.FieldType, "Solid"));
-        ancestor.SetValue(settings, Enum.Parse(ancestor.FieldType, "Dash"));
+        dashed.SetValue(settings, true);
         horizontal.SetValue(settings, true);
         lineColor.SetValue(settings, Color.grey);
         window.Repaint();

@@ -67,7 +67,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Panel.Toggle("Show Content Types", ref s.contentHints);
                 Panel.Toggle("Two-Line Grid Names", ref s.twoLineNames);
                 Panel.Section("Project Tree");
-                Panel.Guides(ref s.treeLines, ref s.treeLineColor, ref s.branchStyle, ref s.ancestorStyle, ref s.horizontalLines);
+                Panel.Guides(ref s.treeLines, ref s.treeLineColor, ref s.dashedAncestors, ref s.horizontalLines);
                 Panel.Toggle("Alternating Tree Row Backgrounds", ref s.alternateRows);
             }
             if (EditorGUI.EndChangeCheck())

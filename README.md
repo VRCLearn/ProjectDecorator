@@ -84,7 +84,7 @@ The following settings start disabled.
 - **Visual → Automatic Folder Icons** uses the most common main asset type directly inside each folder. A manually chosen icon takes priority in the tree, content area and bookmarks.
 - **Visual → Show Content Types** places up to three common type icons at the right of a tree row when space permits. Hover for the type and count. Folder contents are scanned in small batches and cached until the project changes.
 - **Visual → Two-Line Grid Names** wraps long main asset names in the thumbnail grid. Names that exceed both lines end with an ellipsis. Rename fields keep Unity's own presentation.
-- **Visual → Hierarchy Lines** connects children to their parent with solid lines. Dashed guides show which ancestors have more siblings below. Choose solid, dashed or dotted styles independently for direct branches and ancestor lines, adjust the color and opacity, or hide horizontal lines.
+- **Visual → Hierarchy Lines** connects children to their parent with solid lines. Dashed guides show which ancestors have more siblings below. Turn off **Dashed Ancestor Lines** to make all guides solid. Adjust color and opacity or hide horizontal lines independently.
 - **General → Enable Folder Shortcuts** enables **E** to expand or collapse the selected tree folder, **Shift+E** to isolate that branch and **Ctrl/Cmd+Shift+E** to collapse folder branches. These shortcuts only act in the focused Project window outside text editing and search.
 
 ## Preferences and Data

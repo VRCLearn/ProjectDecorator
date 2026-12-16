@@ -5,8 +5,6 @@ using UnityEngine;
 
 namespace VRCLearn.ProjectDecorator.Editor
 {
-    internal enum TreeLineStyle { Solid, Dash, Dotted }
-
     [FilePath("UserSettings/UnityDecorator/ProjectDecorator.Settings.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class ProjectDecoratorSettings : ScriptableSingleton<ProjectDecoratorSettings>
     {
@@ -18,8 +16,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         [SerializeField] internal bool contentHints;
         [SerializeField] internal bool treeLines;
         [SerializeField] internal Color treeLineColor = Color.grey;
-        [SerializeField] internal TreeLineStyle branchStyle = TreeLineStyle.Solid;
-        [SerializeField] internal TreeLineStyle ancestorStyle = TreeLineStyle.Dash;
+        [SerializeField] internal bool dashedAncestors = true;
         [SerializeField] internal bool horizontalLines = true;
         [SerializeField] internal bool twoLineNames;
         [SerializeField] internal bool folderShortcuts;
@@ -42,8 +39,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             contentHints = false;
             treeLines = false;
             treeLineColor = Color.grey;
-            branchStyle = TreeLineStyle.Solid;
-            ancestorStyle = TreeLineStyle.Dash;
+            dashedAncestors = true;
             horizontalLines = true;
             twoLineNames = false;
             folderShortcuts = false;
