@@ -150,13 +150,16 @@ namespace ProjectDecoratorValidation
         private static void CheckBookmarkHistory(string folderGuid, string childGuid)
         {
             const string file = "UserSettings/UnityDecorator/ProjectDecorator.Data.asset";
-            string Snapshot() => EditorJsonUtility.ToJson(settings) + "\n" + File.ReadAllText(file);
+            Type shared = Type.GetType("VRCLearn.ProjectDecorator.Editor.SharedPalette, VRCLearn.ProjectDecorator.Editor", true);
+            Color Last() => (Color)shared.GetProperty("LastColor", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            string Snapshot() => EditorJsonUtility.ToJson(settings) + "\n" + File.ReadAllText(file) + Last();
             Call("RemoveBookmark", childGuid);
             string initial = Snapshot();
             Type palette = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderDecorationPopup, VRCLearn.ProjectDecorator.Editor", true);
             Color tint = new Color32(103, 151, 233, 255);
             PaletteCall(palette, "ApplyColor", folderGuid, tint);
             string colored = Snapshot();
+            Require(Last() == tint, "Remember tint before bookmarking");
             Call("InsertBookmarks", new[] { childGuid, childGuid }, 1);
             string added = Snapshot();
             Call("MoveBookmark", childGuid, 0);
@@ -196,12 +199,16 @@ namespace ProjectDecoratorValidation
                 Require(HasColor(folderGuid, color) && string.IsNullOrEmpty(IconKey(folderGuid)), "User color apply leaves icon unchanged");
                 string colorJson = EditorJsonUtility.ToJson(settings);
                 string colorFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
-                PaletteCall(palette, "ApplyIcon", folderGuid, texture);
+                Type shared = Type.GetType("VRCLearn.ProjectDecorator.Editor.SharedPalette, VRCLearn.ProjectDecorator.Editor", true);
+                bool InPalette() => ((List<string>)shared.GetProperty("Icons", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Contains(textureGuid);
+                PaletteCall(palette, "ApplyProjectIcon", folderGuid, texture);
+                Require(InPalette(), "Texture pick adds the project icon");
                 Require(HasColor(folderGuid, color) && IconKey(folderGuid) == textureGuid, "User icon apply retains row color");
                 string bothJson = EditorJsonUtility.ToJson(settings);
                 string bothFile = File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset");
 
                 Undo.PerformUndo();
+                Require(!InPalette(), "Undo reverses the texture pick and its application together");
                 Require(EditorJsonUtility.ToJson(settings) == colorJson && HasColor(folderGuid, color), "Undo icon restores prior color-only state");
                 Require(File.ReadAllText("UserSettings/UnityDecorator/ProjectDecorator.Data.asset") == colorFile, "Undo icon persists restored personal settings");
                 Undo.PerformRedo();
