@@ -223,6 +223,10 @@ namespace VRCLearn.ProjectDecorator.Editor
             EditorWindow browser = CurrentBrowser();
             if (browser == null)
                 return;
+            if (evt.type == EventType.MouseDown || evt.rawType == EventType.MouseDrag ||
+                evt.rawType == EventType.MouseLeaveWindow || evt.rawType == EventType.Ignore ||
+                (evt.type == EventType.KeyDown && evt.keyCode == KeyCode.Escape))
+                FolderDecorationPopup.CancelRowPress();
             ProjectDecoratorSettings settings = ProjectDecoratorSettings.instance;
             if (evt.type == EventType.KeyDown)
                 ProjectTreeShortcuts.Handle(browser);

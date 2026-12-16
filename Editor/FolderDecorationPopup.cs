@@ -32,6 +32,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static readonly Dictionary<Texture2D, ArtworkMetrics> ArtworkCache = new Dictionary<Texture2D, ArtworkMetrics>();
         private static FolderDecorationPopup activePalette;
         private static string pressedPaletteTarget;
+        private static EditorWindow pressedPaletteWindow;
         private static int pressedPaletteControl;
 
         private static readonly Color[] RowColors =
@@ -106,6 +107,13 @@ namespace VRCLearn.ProjectDecorator.Editor
         private Rect removeMenuRect;
         private bool pressingRemoveOption;
 
+        internal static void CancelRowPress()
+        {
+            pressedPaletteTarget = null;
+            pressedPaletteWindow = null;
+            pressedPaletteControl = 0;
+        }
+
         internal static void HandleRowInput(Rect row, string target, EditorWindow browser)
         {
             Event evt = Event.current;
@@ -134,19 +142,19 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (evt.type == EventType.MouseDown && evt.button == 0 && !selectionModifier && insideClickArea)
             {
                 pressedPaletteTarget = target;
+                pressedPaletteWindow = browser;
                 pressedPaletteControl = control;
                 evt.Use();
                 return;
             }
 
             if (evt.rawType != EventType.MouseUp || evt.button != 0 ||
-                pressedPaletteTarget != target || pressedPaletteControl != control)
+                pressedPaletteWindow != browser || pressedPaletteTarget != target || pressedPaletteControl != control)
             {
                 return;
             }
 
-            pressedPaletteTarget = null;
-            pressedPaletteControl = 0;
+            CancelRowPress();
             if (evt.type != EventType.MouseUp || selectionModifier || !insideClickArea)
             {
                 return;

@@ -88,7 +88,7 @@ public static class ProjectInputProbe
             inspector = (EditorWindow)ScriptableObject.CreateInstance(typeof(EditorWindow).Assembly.GetType("UnityEditor.InspectorWindow", true));
             inspector.ShowUtility(); inspector.position = new Rect(30, 520, 380, 300);
             foreach (string context in new[] {"list", "grid", "tree"})
-                foreach (string action in mode == "baseline" ? new[] {"alt"} : new[] {"alt", "alt-selected", "click", "double", "alt-file", "alt-blank", "alt-edge", "cancel-blank", "cancel-pane"})
+                foreach (string action in mode == "baseline" ? new[] {"alt"} : new[] {"alt", "alt-selected", "click", "double", "alt-file", "alt-blank", "alt-edge", "cancel-blank", "cancel-pane", "cancel-drag"})
                     if (context != "tree" || action != "alt-file") Tests.Add(new Test {name = context + "/" + action, context = context, action = action, grid = context == "grid" ? 64 : 16});
             // This observer records the event after Unity native handling but before
             // the existing product projectWindowItemInstanceOnGUI delegate.
@@ -194,7 +194,10 @@ public static class ProjectInputProbe
                     Row opposite = Rows[(test.context == "tree" ? "list" : "tree") + "|" + Child];
                     release = new Vector2(opposite.rect.x + 26, opposite.rect.center.y);
                 }
-                Send(point, EventType.MouseDown, alt, 1); Send(release, EventType.MouseUp, alt, 1);
+                Send(point, EventType.MouseDown, alt, 1);
+                if (test.action == "cancel-drag")
+                    Send(point + new Vector2(12, 0), EventType.MouseDrag, true, 1);
+                Send(release, EventType.MouseUp, alt, 1);
                 if (test.action == "double") { Send(point, EventType.MouseDown, false, 2); Send(point, EventType.MouseUp, false, 2); }
                 phase = 2; next = EditorApplication.timeSinceStartup + 0.3; return;
             }
