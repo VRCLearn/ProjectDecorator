@@ -73,7 +73,7 @@ The Project toolbar shows back and forward arrows on the left and folder bookmar
 
 - Drag one or more folders onto the toolbar or choose **Assets → ProjectDecorator → Bookmark Folder**. Files, scene objects and duplicates are ignored.
 - Click a bookmark to browse a folder. In the one-column tree this reveals and expands the folder. Drag a bookmark along the toolbar to reorder it. Release outside the strip to cancel.
-- Right-click a bookmark to open, decorate or remove it. Middle-click removes the bookmark without changing the folder. Missing folders remain removable. Bookmarks follow folder moves and renames by GUID.
+- Right-click a bookmark to open or decorate the folder, move the bookmark to the front or remove it. Undo and Redo cover adding, reordering and removing bookmarks. Middle-click removes the bookmark without changing the folder. Missing folders remain removable. Bookmarks follow folder moves and renames by GUID.
 - Use **»** in narrow windows to search bookmarks by path or name. The **+** opens Unity's Create menu. The magnifier and **Ctrl/Cmd+F** reveal Unity's full search and filter controls. Clear the search and leave the field to return to navigation.
 - Use **General → Show Navigation Bar** in the plugin settings to toggle the toolbar. Navigation history lasts for the current window session.
 

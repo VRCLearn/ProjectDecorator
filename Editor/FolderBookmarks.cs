@@ -205,6 +205,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     }
                     menu.AddSeparator(string.Empty);
                 }
+                menu.AddItem(SettingsLocalization.Content("Move to Front"), false, () => ProjectDecoratorData.instance.MoveBookmark(entry.guid, 0));
                 menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => ProjectDecoratorData.instance.RemoveBookmark(entry.guid));
                 menu.ShowAsContext();
                 evt.Use();
