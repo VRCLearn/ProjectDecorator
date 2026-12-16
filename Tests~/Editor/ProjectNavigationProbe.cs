@@ -204,6 +204,12 @@ public static class ProjectNavigationProbe
         yield return 0.5f;
         Check(Bar.resolvedStyle.display == DisplayStyle.Flex, "Escape restores toolbar after Find");
         Send(EventType.MouseDown, 705);
+        window.SendEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Escape });
+        Send(EventType.MouseDrag, 240);
+        Send(EventType.MouseUp, 240);
+        yield return 0.2f;
+        Check(Bookmarks.SequenceEqual(guids), "Escape cancels the press before a drag starts");
+        Send(EventType.MouseDown, 705);
         Send(EventType.MouseDrag, 600);
         Send(EventType.MouseDrag, 240);
         Send(EventType.MouseUp, 240);
@@ -235,6 +241,13 @@ public static class ProjectNavigationProbe
         var popup = Resources.FindObjectsOfTypeAll<EditorWindow>().FirstOrDefault(w => w.GetType().FullName == "VRCLearn.ProjectDecorator.Editor.FolderBookmarks+Overflow");
         Check(popup != null, "Overflow opens in a narrow window");
         Capture("overflow", popup);
+        popup.SendEvent(new Event { type = EventType.MouseDown, button = 2, mousePosition = new Vector2(80, 38) });
+        yield return 0.2f;
+        Check(popup != null && Bookmarks.Count == 2 && !Bookmarks.Contains(guids[0]) && Asset(Names[0]),
+            "Middle click removes only the folder bookmark in overflow");
+        Undo.PerformUndo();
+        yield return 0.2f;
+        Check(Bookmarks.Count == 3 && Bookmarks[0] == guids[0], "Undo restores the overflow bookmark");
         popup.SendEvent(new Event { type = EventType.MouseDown, button = 0, mousePosition = new Vector2(80, 60), clickCount = 1 });
         popup.SendEvent(new Event { type = EventType.MouseUp, button = 0, mousePosition = new Vector2(80, 60), clickCount = 1 });
         yield return 0.6f;

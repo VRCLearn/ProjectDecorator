@@ -19,6 +19,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private GUIStyle label;
         private Vector2 pressedAt;
         private string pressed;
+        private int pressedControl;
         private bool reordering;
         private int dragGap = -1;
 
@@ -101,7 +102,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                 count++;
             }
 
-            if (count < entries.Count)
+            if (count < entries.Count && area.width >= OverflowWidth)
             {
                 area.xMax -= OverflowWidth;
                 var more = new Rect(area.xMax, area.y, OverflowWidth, area.height);
@@ -126,19 +127,21 @@ namespace VRCLearn.ProjectDecorator.Editor
                 HandleEntry(entry, rect);
                 x += entry.width;
             }
-            if (reordering)
+            if (pressed != null)
             {
-                dragGap = area.Contains(evt.mousePosition) ? gap : -1;
-                if (evt.rawType == EventType.MouseUp || evt.type == EventType.Ignore ||
+                // A pressed entry can move into overflow before the pointer is released.
+                bool captured = GUIUtility.hotControl == pressedControl;
+                dragGap = reordering && area.Contains(evt.mousePosition) ? gap : -1;
+                if (!captured || evt.rawType == EventType.MouseUp || evt.type == EventType.Ignore ||
                     (evt.type == EventType.KeyDown && evt.keyCode == KeyCode.Escape))
                 {
-                    if (evt.type == EventType.MouseUp && dragGap >= 0)
+                    if (captured && evt.type == EventType.MouseUp && evt.button == 0 && dragGap >= 0)
                         ProjectDecoratorData.instance.MoveBookmark(pressed, gap);
-                    GUIUtility.hotControl = 0;
+                    if (captured) GUIUtility.hotControl = 0;
                     pressed = null;
                     reordering = false;
                     dragGap = -1;
-                    if (evt.type != EventType.Ignore)
+                    if (captured && evt.type != EventType.Ignore && evt.type != EventType.Used)
                         evt.Use();
                 }
                 if (evt.rawType == EventType.MouseDrag)
@@ -217,6 +220,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 0)
             {
+                pressedControl = id;
                 GUIUtility.hotControl = id;
                 pressed = entry.guid;
                 pressedAt = evt.mousePosition;
@@ -229,7 +233,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                     reordering = true;
                     evt.Use();
                 }
-                else if (!reordering && evt.type == EventType.MouseUp)
+                else if (!reordering && evt.type == EventType.MouseUp && evt.button == 0)
                 {
                     GUIUtility.hotControl = 0;
                     pressed = null;
@@ -336,7 +340,8 @@ namespace VRCLearn.ProjectDecorator.Editor
                 Rect viewport = new Rect(2, 27, rect.width - 4, rect.height - 29);
                 visible.Clear();
                 foreach (Entry entry in owner.entries)
-                    if (entry.name.tooltip.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (entry.name.text.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        entry.name.tooltip.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
                         visible.Add(entry);
                 if (visible.Count == 0)
                 {
@@ -344,12 +349,16 @@ namespace VRCLearn.ProjectDecorator.Editor
                     return;
                 }
                 var content = new Rect(0, 0, viewport.width - 16, visible.Count * 22);
+                Event evt = Event.current;
+                bool remove = evt.type == EventType.MouseDown && evt.button == 2 && viewport.Contains(evt.mousePosition);
                 scroll = GUI.BeginScrollView(viewport, scroll, content);
                 for (int i = 0; i < visible.Count; i++)
                 {
                     Entry entry = visible[i];
                     Rect row = new Rect(0, i * 22, content.width - 22, 22);
                     owner.DrawEntry(entry, row, current);
+                    bool middleClick = remove && row.Contains(evt.mousePosition);
+                    if (middleClick) evt.Use();
                     if (GUI.Button(row, GUIContent.none, GUIStyle.none) && !entry.missing)
                     {
                         GUI.EndScrollView();
@@ -357,7 +366,7 @@ namespace VRCLearn.ProjectDecorator.Editor
                         owner.open(entry.guid);
                         return;
                     }
-                    if (ProjectNavigationBar.Button(new Rect(row.xMax, row.y, 22, 22), SettingsLocalization.Content("×", "Remove Bookmark")))
+                    if (middleClick || ProjectNavigationBar.Button(new Rect(row.xMax, row.y, 22, 22), SettingsLocalization.Content("×", "Remove Bookmark")))
                     {
                         ProjectDecoratorData.instance.RemoveBookmark(entry.guid);
                         Repaint();
