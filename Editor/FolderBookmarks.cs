@@ -20,6 +20,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         private Vector2 pressedAt;
         private string pressed;
         private int pressedControl;
+        private readonly GUIContent iconTooltip = new GUIContent();
         private bool reordering;
         private int dragGap = -1;
 
@@ -170,7 +171,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             DrawIcon(icon, entry.icon, entry.missing ? null : entry.guid);
             if (rect.width == 22f)
             {
-                GUI.Label(rect, new GUIContent(string.Empty, entry.name.tooltip), GUIStyle.none);
+                iconTooltip.tooltip = entry.name.tooltip;
+                GUI.Label(rect, iconTooltip, GUIStyle.none);
                 return;
             }
             rect.xMin += 26;
@@ -190,6 +192,24 @@ namespace VRCLearn.ProjectDecorator.Editor
                 ProjectDecorator.DrawFolderBadge(icon, ProjectDecorator.FolderIcon(guid, decoration, preview));
         }
 
+        private void ShowEntryMenu(Entry entry, Rect rect)
+        {
+            var menu = new GenericMenu();
+            if (!entry.missing)
+            {
+                menu.AddItem(SettingsLocalization.Content("Open Folder"), false, () => open(entry.guid));
+                if (ProjectDecoratorSettings.instance.decorationsEnabled)
+                {
+                    Vector2 anchor = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.yMax));
+                    menu.AddItem(SettingsLocalization.Content("Decorate Folder"), false, () => FolderDecorationPopup.ShowPalette(entry.guid, anchor));
+                }
+                menu.AddSeparator(string.Empty);
+            }
+            menu.AddItem(SettingsLocalization.Content("Move to Front"), false, () => ProjectDecoratorData.instance.MoveBookmark(entry.guid, 0));
+            menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => ProjectDecoratorData.instance.RemoveBookmark(entry.guid));
+            menu.ShowAsContext();
+        }
+
         private void HandleEntry(Entry entry, Rect rect)
         {
             Event evt = Event.current;
@@ -197,20 +217,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             bool inside = rect.Contains(evt.mousePosition);
             if (evt.type == EventType.ContextClick && inside)
             {
-                var menu = new GenericMenu();
-                if (!entry.missing)
-                {
-                    menu.AddItem(SettingsLocalization.Content("Open Folder"), false, () => open(entry.guid));
-                    if (ProjectDecoratorSettings.instance.decorationsEnabled)
-                    {
-                        Vector2 anchor = GUIUtility.GUIToScreenPoint(new Vector2(rect.x, rect.yMax));
-                        menu.AddItem(SettingsLocalization.Content("Decorate Folder"), false, () => FolderDecorationPopup.ShowPalette(entry.guid, anchor));
-                    }
-                    menu.AddSeparator(string.Empty);
-                }
-                menu.AddItem(SettingsLocalization.Content("Move to Front"), false, () => ProjectDecoratorData.instance.MoveBookmark(entry.guid, 0));
-                menu.AddItem(SettingsLocalization.Content("Remove Bookmark"), false, () => ProjectDecoratorData.instance.RemoveBookmark(entry.guid));
-                menu.ShowAsContext();
+                ShowEntryMenu(entry, rect);
                 evt.Use();
             }
             else if (evt.type == EventType.MouseDown && inside && evt.button == 2)
