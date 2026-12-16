@@ -1,7 +1,7 @@
 {
     "name": "com.vrclearn.projectdecorator",
     "displayName": "ProjectDecorator",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "unity": "2022.3",
     "description": "Enhance the Unity Project window with folder colors, icons, bookmarks, navigation history and tree guides.",
     "localizations": {
@@ -51,5 +51,5 @@
     "legacyFolders": {
         "Assets/VRCLearn/ProjectDecorator": "cdd6638bd5e95314bba45469ca9c0bb2"
     },
-    "url": "https://github.com/VRCLearn/ProjectDecorator/releases/download/1.2.0/com.vrclearn.projectdecorator-1.2.0.zip"
+    "url": "https://github.com/VRCLearn/ProjectDecorator/releases/download/1.3.0/com.vrclearn.projectdecorator-1.3.0.zip"
 }

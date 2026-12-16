@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-17
+
 ### Added
 
 - Move a folder bookmark to the front of the toolbar from its context menu.
@@ -99,7 +101,8 @@ The Project toolbar replaces the separate ProjectDecorator Favorites window and 
 - Independent Editor-only installation through UPM, VPM or UnityPackage, with personal UserSettings storage.
 - Official-template VPM installation website, verified package index and automated release workflows.
 
-[Unreleased]: https://github.com/VRCLearn/ProjectDecorator/compare/1.2.0...HEAD
+[Unreleased]: https://github.com/VRCLearn/ProjectDecorator/compare/1.3.0...HEAD
+[1.3.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/VRCLearn/ProjectDecorator/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/VRCLearn/ProjectDecorator/compare/0.2.0...1.0.0
