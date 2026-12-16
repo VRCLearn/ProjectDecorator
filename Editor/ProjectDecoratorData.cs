@@ -103,6 +103,12 @@ namespace VRCLearn.ProjectDecorator.Editor
             return !string.IsNullOrEmpty(guid);
         }
 
+        private void RecordBookmarkChange(string action)
+        {
+            Undo.IncrementCurrentGroup();
+            Undo.RegisterCompleteObjectUndo(this, SettingsLocalization.Text(action));
+        }
+
         internal bool InsertBookmarks(IEnumerable<string> guids, int index)
         {
             var added = new List<string>();
@@ -114,6 +120,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             }
             if (added.Count == 0)
                 return false;
+            RecordBookmarkChange("Add Bookmark");
             folderBookmarks.InsertRange(Mathf.Clamp(index, 0, folderBookmarks.Count), added);
             Persist();
             return true;
@@ -121,8 +128,12 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         internal void RemoveBookmark(string guid)
         {
-            if (folderBookmarks.Remove(guid))
-                Persist();
+            int index = folderBookmarks.IndexOf(guid);
+            if (index < 0)
+                return;
+            RecordBookmarkChange("Remove Bookmark");
+            folderBookmarks.RemoveAt(index);
+            Persist();
         }
 
         // The drop position is a gap in the list before removing the dragged item.
@@ -134,6 +145,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             int next = gap > current ? gap - 1 : gap;
             if (next == current)
                 return;
+            RecordBookmarkChange("Move Bookmark");
             folderBookmarks.RemoveAt(current);
             folderBookmarks.Insert(next, guid);
             Persist();

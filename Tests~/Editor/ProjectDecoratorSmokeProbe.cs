@@ -57,6 +57,7 @@ namespace ProjectDecoratorValidation
                 Require((bool)decoration.GetType().GetField("hasColor").GetValue(decoration), "Color retained after icon reset");
                 Call("SetColor", folderGuid, null);
                 Require(Call("GetDecoration", folderGuid) == null, "Empty decoration pruned");
+                CheckBookmarkHistory(folderGuid, childGuid);
                 CheckUserDecorationUndo(folderGuid, texture, assetGuid);
                 CheckRegionUndo(folderGuid);
                 CheckFolderInput(folderGuid);
@@ -109,6 +110,42 @@ namespace ProjectDecoratorValidation
                 settingsType.GetField("lookup", InstanceFlags).SetValue(settings, null);
                 Call("Persist");
             }
+        }
+
+        private static void CheckBookmarkHistory(string folderGuid, string childGuid)
+        {
+            const string file = "UserSettings/UnityDecorator/ProjectDecorator.Data.asset";
+            string Snapshot() => EditorJsonUtility.ToJson(settings) + "\n" + File.ReadAllText(file);
+            Call("RemoveBookmark", childGuid);
+            string initial = Snapshot();
+            Type palette = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderDecorationPopup, VRCLearn.ProjectDecorator.Editor", true);
+            Color tint = new Color32(103, 151, 233, 255);
+            PaletteCall(palette, "ApplyColor", folderGuid, tint);
+            string colored = Snapshot();
+            Call("InsertBookmarks", new[] { childGuid, childGuid }, 1);
+            string added = Snapshot();
+            Call("MoveBookmark", childGuid, 0);
+            string moved = Snapshot();
+            Call("RemoveBookmark", childGuid);
+            string removed = Snapshot();
+            Require(initial != colored && added != colored && moved != added && moved != removed, "Each bookmark edit changes the fixture");
+            Call("RemoveBookmark", childGuid);
+            Call("MoveBookmark", folderGuid, 1);
+            Call("InsertBookmarks", new[] { folderGuid }, 0);
+            foreach (var state in new[] { moved, added, colored, initial })
+            {
+                Undo.PerformUndo();
+                Require(Snapshot() == state, "One undo restores just one edit in memory and on disk");
+            }
+            foreach (var state in new[] { colored, added, moved, removed })
+            {
+                Undo.PerformRedo();
+                Require(Snapshot() == state && HasColor(folderGuid, tint), "Redo keeps unrelated tint and restores bookmark order");
+            }
+            for (int i = 0; i < 4; i++) Undo.PerformUndo();
+            Undo.PerformUndo();
+            Require(Bookmarks().Count == 2 && Bookmarks()[1] == childGuid, "Restore the fixture's original two bookmarks");
+            Undo.ClearUndo(settings);
         }
 
         private static void CheckUserDecorationUndo(string folderGuid, Texture2D texture, string textureGuid)
