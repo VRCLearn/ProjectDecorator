@@ -18,10 +18,12 @@ namespace VRCLearn.ProjectDecorator.Editor
         private static readonly PropertyInfo EditField = typeof(EditorWindow).Assembly.GetType("UnityEditor.RenameOverlay")?.GetProperty("editFieldRect", Any);
         private static readonly PropertyInfo CurrentView = typeof(EditorWindow).Assembly.GetType("UnityEditor.GUIView")?.GetProperty("current", Any);
         private static readonly PropertyInfo ActualView = typeof(EditorWindow).Assembly.GetType("UnityEditor.HostView")?.GetProperty("actualView", Any);
-        private static readonly Dictionary<string, MemberInfo> Members = new Dictionary<string, MemberInfo>();
-        private static readonly Dictionary<string, MethodInfo> Methods = new Dictionary<string, MethodInfo>();
+        private static readonly Dictionary<(Type, string), MemberInfo> Members = new Dictionary<(Type, string), MemberInfo>();
+        private static readonly Dictionary<(Type, string, int), MethodInfo> Methods = new Dictionary<(Type, string, int), MethodInfo>();
         private static readonly Dictionary<string, AssetInfo> Assets = new Dictionary<string, AssetInfo>();
-        private static readonly Dictionary<string, string> PathGuids = new Dictionary<string, string>();
+        private static readonly Dictionary<string, (string guid, string parent)> TreePaths =
+            new Dictionary<string, (string, string)>();
+        private static readonly GUIContent FolderLabel = new GUIContent();
         private static readonly Dictionary<string, Texture> Icons = new Dictionary<string, Texture>();
         private static readonly Dictionary<Texture, Texture2D> FolderMasks = new Dictionary<Texture, Texture2D>();
         private static Delegate treeHook;
@@ -94,7 +96,7 @@ namespace VRCLearn.ProjectDecorator.Editor
         {
             FolderContents.Invalidate();
             Assets.Clear();
-            PathGuids.Clear();
+            TreePaths.Clear();
             Icons.Clear();
             Repaint();
         }
@@ -124,8 +126,8 @@ namespace VRCLearn.ProjectDecorator.Editor
                 UnityEngine.Object main = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadMainAssetAtPath(path);
                 asset = new AssetInfo { path = path, folder = AssetDatabase.IsValidFolder(path), instanceId = main != null ? main.GetInstanceID() : 0 };
                 Assets[guid] = asset;
-                if (!string.IsNullOrEmpty(path))
-                    PathGuids[path] = guid;
+                if (asset.folder && !string.IsNullOrEmpty(path))
+                    TreePaths[path] = (guid, ParentPath(path));
             }
             return asset;
         }
@@ -139,17 +141,24 @@ namespace VRCLearn.ProjectDecorator.Editor
             return color;
         }
 
-        private static bool TryGetExplicitTreeColor(string path, out Color color, out bool region)
+        private static string ParentPath(string path)
+        {
+            int separator = path.LastIndexOf('/');
+            return separator >= 0 ? path.Substring(0, separator) : null;
+        }
+
+        private static bool TryGetExplicitTreeColor(string path, out Color color, out bool region, out string parent)
         {
             color = default;
             region = false;
+            parent = null;
             if (string.IsNullOrEmpty(path))
                 return false;
-            if (!PathGuids.TryGetValue(path, out string guid))
-            {
-                guid = AssetDatabase.AssetPathToGUID(path);
-                PathGuids[path] = guid;
-            }
+            // Cache only the path relationship. Previews and Undo can change the tint on any repaint.
+            if (!TreePaths.TryGetValue(path, out var entry))
+                TreePaths[path] = entry = (AssetDatabase.AssetPathToGUID(path), ParentPath(path));
+            string guid = entry.guid;
+            parent = entry.parent;
             FolderDecorationPopup.RowPreview preview = FolderDecorationPopup.GetRowPreview(guid);
             if (preview.HasColor)
             {
@@ -172,14 +181,13 @@ namespace VRCLearn.ProjectDecorator.Editor
             bool self = true;
             while (!string.IsNullOrEmpty(current))
             {
-                if (TryGetExplicitTreeColor(current, out Color color, out bool region) && (self || region))
+                if (TryGetExplicitTreeColor(current, out Color color, out bool region, out string parent) && (self || region))
                 {
                     inherited = !self;
                     return color;
                 }
                 self = false;
-                int separator = current.LastIndexOf('/');
-                current = separator >= 0 ? current.Substring(0, separator) : null;
+                current = parent;
             }
             return null;
         }
@@ -432,7 +440,8 @@ namespace VRCLearn.ProjectDecorator.Editor
             GUIContent[] icons = FolderContents.Get(guid);
             if (icons.Length == 0)
                 return right;
-            float left = icon.xMax + EditorStyles.label.CalcSize(new GUIContent(item.displayName)).x + 8;
+            FolderLabel.text = item.displayName;
+            float left = icon.xMax + EditorStyles.label.CalcSize(FolderLabel).x + 8;
             int count = Mathf.Min(icons.Length, Mathf.FloorToInt((right - left - 4) / 16));
             if (count <= 0)
                 return right;
@@ -462,7 +471,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             {
                 int parentId = (int)Read(parent, "id");
                 string path = parentId == 0 ? null : AssetDatabase.GetAssetPath(parentId);
-                if (!TryGetExplicitTreeColor(path, out Color tint, out bool region) || !region)
+                if (!TryGetExplicitTreeColor(path, out Color tint, out bool region, out _) || !region)
                     continue;
                 float indent = (float)Call(gui, "GetContentIndent", parent);
                 float left = Mathf.Max(viewport.xMin, origin + indent - selfIndent);
@@ -630,7 +639,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (owner == null)
                 return null;
             Type type = owner.GetType();
-            string key = type.FullName + ":" + name;
+            var key = (type, name);
             if (!Members.TryGetValue(key, out MemberInfo member))
             {
                 for (Type current = type; current != null && member == null; current = current.BaseType)
@@ -647,7 +656,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (owner == null)
                 throw new ArgumentNullException(nameof(owner));
             Type type = owner.GetType();
-            string key = type.FullName + ":" + name + ":" + args.Length;
+            var key = (type, name, args.Length);
             if (!Methods.TryGetValue(key, out MethodInfo method))
             {
                 for (Type current = type; current != null && method == null; current = current.BaseType)
