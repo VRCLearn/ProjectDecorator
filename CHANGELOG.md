@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ### Changed
 
+- Update installed copies of HierarchyDecorator and AnimationDecorator together with this package to share palette edits and Undo history.
 - Match HierarchyDecorator tree guides with solid branches and one **Dashed Ancestor Lines** toggle. Previous line style choices are replaced by the new default.
 - Clarify personal folder decorations and bookmark controls in preferences.
 
@@ -18,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 - Undo folder colors and icons independently after an additive scene closes, keeping later decorations intact.
 - Undo only the affected bookmarks after closing an additive scene, preserving unrelated entries added later.
 - Remember the last selected swatch across tools. Undo a color and its recent selection together, or a texture pick and its application together.
+- Keep later shared swatches, icons and selections when undoing a change after closing an additive scene.
 - Protect the shared palette against corrupt files, external changes and interrupted writes. Keep editing in memory and warn once if it cannot be saved.
 - Undo and redo preference changes and resets independently of other edits. Restored preferences are saved to disk.
 - Adding, moving, or removing folder bookmarks now has its own Undo step. Undo and Redo keep unrelated colors and icons intact.

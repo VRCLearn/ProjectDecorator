@@ -214,6 +214,12 @@ namespace ProjectDecoratorValidation
                 var palette = Type.GetType("VRCLearn.ProjectDecorator.Editor.FolderDecorationPopup, VRCLearn.ProjectDecorator.Editor", true);
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path + "/Texture.asset");
                 string icon = AssetDatabase.AssetPathToGUID(path + "/Texture.asset");
+                var shared = Type.GetType("VRCLearn.ProjectDecorator.Editor.SharedPalette, VRCLearn.ProjectDecorator.Editor", true);
+                var icons = (List<string>)shared.GetProperty("Icons", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+                string laterPath = path + "/Later/Other.asset";
+                Require(AssetDatabase.CopyAsset(path + "/Texture.asset", laterPath), "Create later palette texture");
+                string laterIcon = AssetDatabase.AssetPathToGUID(laterPath);
+                PaletteCall(shared, "AddIcon", icon, "Earlier icon");
                 Color tint = new Color32(103, 151, 233, 255);
                 PaletteCall(palette, "ApplyColor", folderGuid, tint);
                 PaletteCall(palette, "ApplyIcon", childGuid, texture);
@@ -225,6 +231,7 @@ namespace ProjectDecoratorValidation
                     PaletteCall(palette, "ApplyIcon", folderGuid, texture);
                     PaletteCall(palette, "ApplyColorRegion", childGuid, tint, true);
                     PaletteCall(palette, "ApplyColor", later, tint);
+                    PaletteCall(shared, "AddIcon", laterIcon, "Later icon");
                 }
                 finally
                 {
@@ -239,6 +246,10 @@ namespace ProjectDecoratorValidation
                 Undo.PerformUndo();
                 Require(!HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && HasColor(later, tint) &&
                     File.ReadAllText(file).Contains(icon), "Undo color retains later icon and a separate folder tint");
+                Undo.PerformUndo();
+                Require(!icons.Contains(icon) && icons.Contains(laterIcon), "Undo palette addition keeps the later texture");
+                Undo.PerformRedo();
+                Require(icons.Contains(icon) && icons.Contains(laterIcon), "Redo earlier texture without replacing the later texture");
                 Undo.PerformRedo();
                 Undo.PerformRedo();
                 Require(HasColor(folderGuid, tint) && IconKey(folderGuid) == icon && IsRegion(childGuid) &&
@@ -246,6 +257,8 @@ namespace ProjectDecoratorValidation
                 Undo.PerformRedo();
                 Require(Bookmarks().Count == 3 && Bookmarks()[0] == later && Bookmarks()[1] == childGuid,
                     "Redo an older move keeps the later folder in place");
+                PaletteCall(shared, "RemoveIcon", icons.IndexOf(icon));
+                PaletteCall(shared, "RemoveIcon", icons.IndexOf(laterIcon));
                 foreach (string guid in new[] { folderGuid, childGuid, later })
                 {
                     Call("SetColor", guid, null);

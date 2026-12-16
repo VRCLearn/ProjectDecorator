@@ -546,11 +546,7 @@ namespace VRCLearn.ProjectDecorator.Editor
             if (!isNew && color.Equals(SharedPalette.LastColor))
                 return;
 
-            Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(SharedPalette.Owner, SettingsLocalization.Text("Add Color…"));
-            if (isNew)
-                colors.Add(color);
-            SharedPalette.SaveChanges(color);
+            SharedPalette.Add(SettingsLocalization.Text("Add Color…"), color, isNew ? new[] { color } : null, null);
         }
 
         private void DrawIcons(Texture2D current, PaletteLayout layout, ref RowPreview hovered)
@@ -717,12 +713,7 @@ namespace VRCLearn.ProjectDecorator.Editor
 
         private static void RemovePaletteColor(Color color)
         {
-            if (!SharedPalette.Colors.Contains(color))
-                return;
-            Undo.IncrementCurrentGroup();
-            Undo.RegisterCompleteObjectUndo(SharedPalette.Owner, SettingsLocalization.Text("Remove from Palette"));
-            SharedPalette.Colors.Remove(color);
-            SharedPalette.SaveChanges(SharedPalette.LastColor.Equals(color) ? RowColors[0] : SharedPalette.LastColor);
+            SharedPalette.RemoveColor(color, RowColors[0]);
         }
 
         private void HandleRemoveMenuInput(Event evt)
