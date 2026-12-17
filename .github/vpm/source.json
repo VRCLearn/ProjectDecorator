@@ -26,9 +26,13 @@
             "description": "폴더 색상, 아이콘, 즐겨찾기, 탐색 기록 및 트리 안내선으로 Unity 프로젝트 창을 확장합니다."
         }
     },
-    "bannerUrl": "vrclearn-banner.png",
-    "bannerDarkUrl": "vrclearn-banner-dark.png",
-    "faviconUrl": "https://vrclearn.github.io/Template-VPM-Listing/assets/favicon.png",
+    "theme": {
+        "color": "#6BBAE3",
+        "variant": "tonal-spot"
+    },
+    "bannerUrl": "unitydecorator-banner.png",
+    "bannerDarkUrl": "unitydecorator-banner-dark.png",
+    "faviconUrl": "favicon.png",
     "infoLink": {
         "url": "https://github.com/VRCLearn/ProjectDecorator",
         "text": "Source and documentation"
