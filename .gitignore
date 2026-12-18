@@ -14,3 +14,16 @@ Output~/
 Thumbs.db
 dist/
 __pycache__/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild*/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/Recordings/
+/dist/
+.vscode/
+*.slnx
+*.userprefs
+*.unitypackage
