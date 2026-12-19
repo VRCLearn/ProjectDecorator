@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/VRCLearn/ProjectDecorator?color=6bbae3)](https://github.com/VRCLearn/ProjectDecorator/releases/latest)
 ![Unity 2022.3 or newer](https://img.shields.io/badge/Unity-2022.3%2B-555555)
-[![MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555)](LICENSE.md)
+[![MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555)](#license)
 [![Install via VPM](https://img.shields.io/badge/VPM-Install-6bbae3)](https://vrclearn.github.io/ProjectDecorator/)
 
 Enhance the Unity Project window with folder colors, icons, bookmarks, navigation history and tree guides.
@@ -132,4 +132,4 @@ Saved colors tint the native folder icon in content views and the background in 
 
 ## License
 
-Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md). See [LICENSE.md](LICENSE.md) for the license declaration and [NOTICE.md](NOTICE.md) for the scope of the grant.
+Choose [MIT](LICENSE-MIT.md) or [Apache-2.0](LICENSE-APACHE.md) (`MIT OR Apache-2.0`). See [NOTICE.md](NOTICE.md) for the scope of the grant.
