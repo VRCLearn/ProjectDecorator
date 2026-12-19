@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="166" height="48" viewBox="0 0 166 48" lang="zh-TW">
   <title>透過 VPM 安裝</title>
   <style>
-    rect { fill:none; stroke:#707974 }
-    path { stroke:#006392 }
-    text { fill:#006392 }
+    rect { fill:none; stroke:#71787d }
+    path { stroke:#1a6585 }
+    text { fill:#1a6585 }
     @media (prefers-color-scheme: dark) {
-      rect { fill:none; stroke:#89938e }
-      path { stroke:#9dd5ff }
-      text { fill:#9dd5ff }
+      rect { fill:none; stroke:#8a9297 }
+      path { stroke:#8ecff3 }
+      text { fill:#8ecff3 }
     }
   </style>
   <rect x="2.5" y="4.5" width="161" height="39" rx="19.5"/>
