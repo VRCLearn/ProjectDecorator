@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <strong>English</strong> &nbsp; · &nbsp; <a href="Documentation~/README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="Documentation~/README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-TW.md">繁體中文</a>
+  <strong>English</strong> &nbsp; · &nbsp; <a href="docs/README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <a href="docs/README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <a href="docs/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="docs/README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="Documentation~/overview.svg" width="100%" alt="ProjectDecorator · Folder colors, icons and tree guides. Bookmarks and navigation history."></h1>
+<h1 align="center"><img src="docs/assets/demos/en-US/overview.svg" width="100%" alt="ProjectDecorator · Folder colors, icons and tree guides. Bookmarks and navigation history."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="Documentation~/upm.svg" alt="Install via Git"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="Documentation~/download.svg" alt="Download .unitypackage"></a>
-  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="Documentation~/vpm.svg" alt="Install with VPM"></a>
+  <a href="#install-via-git"><img src="docs/assets/buttons/en-US/upm.svg" alt="Install via Git"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="docs/assets/buttons/en-US/download.svg" alt="Download .unitypackage"></a>
+  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="docs/assets/buttons/en-US/vpm.svg" alt="Install with VPM"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; Editor only &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#usage">User guide</a></p>
@@ -22,19 +22,19 @@
 
 **Alt-click a folder** in the tree, list or grid. Choose a color or an icon badge. The first tile in each section clears just that setting.
 
-<p align="center"><img src="Documentation~/folders.svg" alt="Folder colors and icons"></p>
+<p align="center"><img src="docs/assets/demos/en-US/folders.svg" alt="Folder colors and icons"></p>
 
 ### Folder bookmarks and history
 
 Drag folders to the toolbar. Click a bookmark to open its folder, then use **Back** and **Forward** to revisit locations in that Project window.
 
-<p align="center"><img src="Documentation~/navigation.svg" alt="Folder bookmarks and history"></p>
+<p align="center"><img src="docs/assets/demos/en-US/navigation.svg" alt="Folder bookmarks and history"></p>
 
 ### Branch colors and tree guides
 
 **Hold Alt while picking a color** to shade descendant rows in the tree. Nested colors retain the outer bands. Choose a color without Alt to color only the folder.
 
-<p align="center"><img src="Documentation~/regions.svg" alt="Branch colors and tree guides"></p>
+<p align="center"><img src="docs/assets/demos/en-US/regions.svg" alt="Branch colors and tree guides"></p>
 
 ## Installation
 

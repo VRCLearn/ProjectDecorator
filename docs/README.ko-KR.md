@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a> &nbsp; · &nbsp; <strong>한국어</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <strong>한국어</strong> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="ko/overview.svg" width="100%" alt="ProjectDecorator · 폴더 색상과 아이콘, 계층 안내선. 북마크와 탐색 기록."></h1>
+<h1 align="center"><img src="assets/demos/ko-KR/overview.svg" width="100%" alt="ProjectDecorator · 폴더 색상과 아이콘, 계층 안내선. 북마크와 탐색 기록."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="ko/upm.svg" alt="Git으로 설치"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="ko/download.svg" alt=".unitypackage 다운로드"></a>
-  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="ko/vpm.svg" alt="VPM으로 설치"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ko-KR/upm.svg" alt="Git으로 설치"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="assets/buttons/ko-KR/download.svg" alt=".unitypackage 다운로드"></a>
+  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="assets/buttons/ko-KR/vpm.svg" alt="VPM으로 설치"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; 에디터 전용 &nbsp; · &nbsp; <a href="#installation">설치</a> &nbsp; · &nbsp; <a href="#usage">사용 안내</a></p>
@@ -22,19 +22,19 @@
 
 트리, 목록, 그리드에서 **Alt 키를 누른 채 폴더를 클릭**해 색상이나 아이콘 배지를 선택하세요. 각 그룹의 첫 번째 칸으로 따로 초기화할 수 있습니다.
 
-<p align="center"><img src="ko/folders.svg" alt="폴더 색상과 아이콘"></p>
+<p align="center"><img src="assets/demos/ko-KR/folders.svg" alt="폴더 색상과 아이콘"></p>
 
 ### 폴더 북마크와 기록
 
 폴더를 도구 모음에 드래그하세요. 북마크를 클릭해 폴더를 열고 **뒤로 및 앞으로** 버튼으로 해당 프로젝트 창의 탐색 기록을 이동합니다.
 
-<p align="center"><img src="ko/navigation.svg" alt="폴더 북마크와 기록"></p>
+<p align="center"><img src="assets/demos/ko-KR/navigation.svg" alt="폴더 북마크와 기록"></p>
 
 ### 하위 폴더 색상과 안내선
 
 **Alt 키를 누른 채 색상을 선택**하면 트리의 하위 행에도 색상이 적용됩니다. 중첩된 영역은 바깥쪽 색 띠를 유지합니다. Alt 없이 선택하면 해당 폴더만 바뀝니다.
 
-<p align="center"><img src="ko/regions.svg" alt="하위 폴더 색상과 안내선"></p>
+<p align="center"><img src="assets/demos/ko-KR/regions.svg" alt="하위 폴더 색상과 안내선"></p>
 
 <a id="installation" name="installation"></a>
 

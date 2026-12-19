@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <strong>日本語</strong> &nbsp; · &nbsp; <a href="README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <strong>日本語</strong> &nbsp; · &nbsp; <a href="README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <a href="README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="ja/overview.svg" width="100%" alt="ProjectDecorator · フォルダーの色、アイコン、ガイド線。 ブックマークと移動履歴。"></h1>
+<h1 align="center"><img src="assets/demos/ja-JP/overview.svg" width="100%" alt="ProjectDecorator · フォルダーの色、アイコン、ガイド線。 ブックマークと移動履歴。"></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="ja/upm.svg" alt="Git でインストール"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="ja/download.svg" alt=".unitypackage をダウンロード"></a>
-  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="ja/vpm.svg" alt="VPM でインストール"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ja-JP/upm.svg" alt="Git でインストール"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="assets/buttons/ja-JP/download.svg" alt=".unitypackage をダウンロード"></a>
+  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="assets/buttons/ja-JP/vpm.svg" alt="VPM でインストール"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; エディター専用 &nbsp; · &nbsp; <a href="#installation">インストール</a> &nbsp; · &nbsp; <a href="#usage">使い方</a></p>
@@ -22,19 +22,19 @@
 
 ツリー、一覧、グリッドで **フォルダーを Alt＋クリック** し、色やアイコンを選びます。各グループの先頭で色とアイコンを個別に解除できます。
 
-<p align="center"><img src="ja/folders.svg" alt="フォルダーの色とアイコン"></p>
+<p align="center"><img src="assets/demos/ja-JP/folders.svg" alt="フォルダーの色とアイコン"></p>
 
 ### ブックマークと履歴
 
 フォルダーをツールバーにドラッグします。ブックマークをクリックして開き、**戻る・進む** でそのプロジェクトウィンドウの履歴を移動します。
 
-<p align="center"><img src="ja/navigation.svg" alt="ブックマークと履歴"></p>
+<p align="center"><img src="assets/demos/ja-JP/navigation.svg" alt="ブックマークと履歴"></p>
 
 ### 階層の色分けとガイド線
 
 **Alt を押しながら色を選ぶ** とツリーの子孫にも色が付きます。内側に別の色を付けても外側の帯が残ります。Alt なしで選ぶとそのフォルダーだけに戻ります。
 
-<p align="center"><img src="ja/regions.svg" alt="階層の色分けとガイド線"></p>
+<p align="center"><img src="assets/demos/ja-JP/regions.svg" alt="階層の色分けとガイド線"></p>
 
 <a id="installation" name="installation"></a>
 

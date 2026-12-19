@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="README.ko.md">한국어</a> &nbsp; · &nbsp; <strong>简体中文</strong> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
+  <a href="../README.md">English</a> &nbsp; · &nbsp; <a href="README.ja-JP.md">日本語</a> &nbsp; · &nbsp; <a href="README.ko-KR.md">한국어</a> &nbsp; · &nbsp; <strong>简体中文</strong> &nbsp; · &nbsp; <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
-<h1 align="center"><img src="zh-CN/overview.svg" width="100%" alt="ProjectDecorator · 文件夹颜色、图标与树形引导线。 文件夹书签与导航历史。"></h1>
+<h1 align="center"><img src="assets/demos/zh-CN/overview.svg" width="100%" alt="ProjectDecorator · 文件夹颜色、图标与树形引导线。 文件夹书签与导航历史。"></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="zh-CN/upm.svg" alt="通过 Git 安装"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="zh-CN/download.svg" alt="下载 .unitypackage"></a>
-  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="zh-CN/vpm.svg" alt="通过 VPM 安装"></a>
+  <a href="#install-via-git"><img src="assets/buttons/zh-CN/upm.svg" alt="通过 Git 安装"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="assets/buttons/zh-CN/download.svg" alt="下载 .unitypackage"></a>
+  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="assets/buttons/zh-CN/vpm.svg" alt="通过 VPM 安装"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; 仅限编辑器 &nbsp; · &nbsp; <a href="#installation">安装</a> &nbsp; · &nbsp; <a href="#usage">使用指南</a></p>
@@ -22,19 +22,19 @@
 
 在树形视图、列表或网格中**按住 Alt 点击文件夹**，选择颜色或角标。每组的第一格可单独清除颜色或图标。
 
-<p align="center"><img src="zh-CN/folders.svg" alt="文件夹颜色与图标"></p>
+<p align="center"><img src="assets/demos/zh-CN/folders.svg" alt="文件夹颜色与图标"></p>
 
 ### 文件夹书签与历史
 
 将文件夹拖到工具栏即可添加书签。点击书签打开文件夹，再用**后退和前进**按钮浏览当前项目窗口的历史记录。
 
-<p align="center"><img src="zh-CN/navigation.svg" alt="文件夹书签与历史"></p>
+<p align="center"><img src="assets/demos/zh-CN/navigation.svg" alt="文件夹书签与历史"></p>
 
 ### 分支配色与引导线
 
 **按住 Alt 选色**可同时为树形视图中的下级文件夹添加背景色。嵌套区域会保留外层色带。不按 Alt 重新选色即可恢复为仅给当前文件夹上色。
 
-<p align="center"><img src="zh-CN/regions.svg" alt="分支配色与引导线"></p>
+<p align="center"><img src="assets/demos/zh-CN/regions.svg" alt="分支配色与引导线"></p>
 
 <a id="installation" name="installation"></a>
 
