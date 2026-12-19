@@ -1,33 +1,46 @@
-# ProjectDecorator
+<p align="center">
+  <a href="https://github.com/VRCLearn/UnityDecorator"><img src="Packages/com.vrclearn.projectdecorator/Documentation~/UnityDecorator.svg" width="84" alt="UnityDecorator"></a>
+</p>
 
-<a href="https://github.com/VRCLearn/UnityDecorator"><img src="https://raw.githubusercontent.com/VRCLearn/ProjectDecorator/main/Packages/com.vrclearn.projectdecorator/Documentation~/UnityDecorator.svg" align="right" width="84" height="60" alt="UnityDecorator"></a>
+<p align="center">
+  <strong>English</strong> &nbsp; · &nbsp; <a href="Documentation~/README.ja.md">日本語</a> &nbsp; · &nbsp; <a href="Documentation~/README.ko.md">한국어</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-CN.md">简体中文</a> &nbsp; · &nbsp; <a href="Documentation~/README.zh-TW.md">繁體中文</a>
+</p>
 
-[![Latest release](https://img.shields.io/github/v/release/VRCLearn/ProjectDecorator?color=6bbae3)](https://github.com/VRCLearn/ProjectDecorator/releases/latest)
-![Unity 2022.3 or newer](https://img.shields.io/badge/Unity-2022.3%2B-555555)
-[![MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-555555)](#license)
-[![Install via VPM](https://img.shields.io/badge/VPM-Install-6bbae3)](https://vrclearn.github.io/ProjectDecorator/)
+<h1 align="center"><img src="Documentation~/overview.svg" width="100%" alt="ProjectDecorator · Folder colors, icons and tree guides. Bookmarks and navigation history."></h1>
 
-Enhance the Unity Project window with folder colors, icons, bookmarks, navigation history and tree guides.
+<p align="center">
+  <a href="#install-via-git"><img src="Documentation~/upm.svg" alt="Install via Git"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="Documentation~/download.svg" alt="Download .unitypackage"></a>
+  <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="Documentation~/vpm.svg" alt="Install with VPM"></a>
+</p>
+
+<p align="center">Unity 2022.3+ &nbsp; · &nbsp; Editor only &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#usage">User guide</a></p>
 
 ## Features
 
-- Assign folder colors and icons in tree, list and grid views.
-- Bookmark folders and retrace your navigation with Back and Forward.
-- Show folder contents, tree lines and longer names in compact views.
+### Folder colors and icons
 
-## Requirements
+**Alt-click a folder** in the tree, list or grid. Choose a color or an icon badge. The first tile in each section clears just that setting.
 
-Unity **2022.3 or newer**. ProjectDecorator runs only in the Unity Editor. Install one copy per project.
+<p align="center"><img src="Documentation~/folders.svg" alt="Folder colors and icons"></p>
+
+### Folder bookmarks and history
+
+Drag folders to the toolbar. Click a bookmark to open its folder, then use **Back** and **Forward** to revisit locations in that Project window.
+
+<p align="center"><img src="Documentation~/navigation.svg" alt="Folder bookmarks and history"></p>
+
+### Branch colors and tree guides
+
+**Hold Alt while picking a color** to shade descendant rows in the tree. Nested colors retain the outer bands. Choose a color without Alt to color only the folder.
+
+<p align="center"><img src="Documentation~/regions.svg" alt="Branch colors and tree guides"></p>
 
 ## Installation
 
-### VPM
+Requires **Unity 2022.3 or newer**. Install once per project. The tools run only in the Editor.
 
-Open the [VPM repository](https://vrclearn.github.io/ProjectDecorator/), add it to VCC or ALCOMD3, then install **ProjectDecorator**. To add the repository manually, use `https://vrclearn.github.io/ProjectDecorator/index.json`.
-
-VPM also installs [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
-
-### Unity Package Manager
+### Install via Git
 
 In Package Manager, choose **Add package from git URL** and enter the URL below. Append `#` and a [release tag](https://github.com/VRCLearn/ProjectDecorator/releases) to pin a version.
 
@@ -37,23 +50,38 @@ https://github.com/VRCLearn/ProjectDecorator.git?path=/Packages/com.vrclearn.pro
 
 For a local checkout, choose **Add package from disk** and select `Packages/com.vrclearn.projectdecorator/package.json`.
 
-### UnityPackage
+### VPM & UnityPackage
+
+**Using VCC or ALCOMD3?** [Add the VPM repository](https://vrclearn.github.io/ProjectDecorator/), then install **ProjectDecorator** in your project. VPM includes [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
+
+<details>
+<summary><strong>Manual VPM repository URL</strong></summary>
+
+Copy this URL into your package manager.
+
+```text
+https://vrclearn.github.io/ProjectDecorator/index.json
+```
+
+</details>
+
+<details>
+<summary><strong>UnityPackage · direct download</strong></summary>
 
 Download the `.unitypackage` from the [latest release](https://github.com/VRCLearn/ProjectDecorator/releases/latest) and import it into Unity. The files appear under `Assets/VRCLearn/ProjectDecorator`.
 
 Alternatively copy the `Editor` folder and its `.meta` file into `Assets/VRCLearn/ProjectDecorator`.
 
+</details>
+
 **UPM and UnityPackage** do not install VPM dependencies. This tool works independently of the other Decorator packages and VRCIcons.
-
-## Getting Started
-
-Open **Tools → UnityDecorator → ProjectDecorator → Settings** or select **UnityDecorator → ProjectDecorator** in Preferences.
-
-Alt-click a folder to choose a color or icon. Drag it onto the Project toolbar to bookmark it.
 
 ## Usage
 
-### Folder decorations
+Open **Tools → UnityDecorator → ProjectDecorator → Settings** or select **UnityDecorator → ProjectDecorator** in Preferences.
+
+<details>
+<summary><strong>Folder decorations</strong></summary>
 
 - **Alt-click a folder's row or thumbnail** to open the palette at the right edge of its pane or grid tile, constrained to the screen bounds. Selection stays unchanged; ordinary folder clicks, double-clicks and dragging retain Unity's native behavior.
 - **Folder Color** offers eight built-in swatches. In the content list, thumbnails and bookmarks, it tints the native folder icon. Only the Project tree paints row backgrounds. Hover over a swatch to preview; click to apply and close the palette.
@@ -67,7 +95,10 @@ Alt-click a folder to choose a color or icon. Drag it onto the Project toolbar t
 
 Changes are personal. No folder names, importers or resource `.meta` files are modified. Folder regions are stored on their root folder and follow the current subtree without copying decorations into children.
 
-### Folder bookmarks and navigation
+</details>
+
+<details>
+<summary><strong>Folder bookmarks and navigation</strong></summary>
 
 The Project toolbar shows back and forward arrows on the left and folder bookmarks on the right. Each Project window has its own browsing history. Unity's built-in Favorites tree stays available.
 
@@ -77,7 +108,10 @@ The Project toolbar shows back and forward arrows on the left and folder bookmar
 - Use **»** in narrow windows to search bookmarks by path or name. The **+** opens Unity's Create menu. The magnifier and **Ctrl/Cmd+F** reveal Unity's full search and filter controls. Clear the search and leave the field to return to navigation.
 - Use **General → Show Navigation Bar** in the plugin settings to toggle the toolbar. Navigation history lasts for the current window session.
 
-### Optional Project view tools
+</details>
+
+<details>
+<summary><strong>Optional Project view tools</strong></summary>
 
 The following settings start disabled.
 
@@ -87,7 +121,10 @@ The following settings start disabled.
 - **Visual → Hierarchy Lines** connects children to their parent with solid lines. Dashed guides show which ancestors have more siblings below. Turn off **Dashed Ancestor Lines** to make all guides solid. Adjust color and opacity or hide horizontal lines independently.
 - **General → Enable Folder Shortcuts** enables **E** to expand or collapse the selected tree folder, **Shift+E** to isolate that branch and **Ctrl/Cmd+Shift+E** to collapse folder branches. These shortcuts only act in the focused Project window outside text editing and search.
 
-## Preferences and Data
+</details>
+
+<details>
+<summary><strong>Preferences and Data</strong></summary>
 
 The General tab controls bookmarks and shortcuts. The Visual tab controls folder artwork, grid labels and tree lines. Use the header to open the repository. Restoring defaults keeps saved decorations, custom colors and bookmarks.
 
@@ -103,8 +140,9 @@ Display preferences are saved in `UserSettings/UnityDecorator/ProjectDecorator.S
 
 Saved colors tint the native folder icon in content views and the background in the tree; saved icons appear as corner badges. Existing colors default to own-folder mode.
 
-<details>
-<summary>Developer validation in a disposable project</summary>
+</details>
+
+<details><summary>Developer validation in a disposable project</summary>
 
 `Tests~/Editor/ProjectDecoratorSmokeProbe.cs` is a disposable-project validation entrypoint. Copy it into the disposable project's `Assets/Editor` and run `ProjectDecoratorValidation.SmokeProbe.Run` with `-executeMethod`. It checks folder-only GUID bookmarks, file rejection, duplicate prevention, reordering, independent color/icon reset, persistence, move tracking and subasset exclusion. It restores existing settings and removes only its own generated assets. It returns normally. A combined validation driver can call it without terminating Unity.
 
@@ -120,15 +158,7 @@ Saved colors tint the native folder icon in content views and the background in 
 
 ## UnityDecorator Suite
 
-| Package | Purpose |
-| --- | --- |
-| [UnityDecorator](https://github.com/VRCLearn/UnityDecorator) | Suite installation, shared preferences and Scene view MSAA |
-| [AnimationDecorator](https://github.com/VRCLearn/AnimationDecorator) | Animator layers, state labels and node colors |
-| [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) | Hierarchy controls, bookmarks and tree guides |
-| [InspectorDecorator](https://github.com/VRCLearn/InspectorDecorator) | Component tools, bookmarks and Play Mode edits |
-| **[ProjectDecorator](https://github.com/VRCLearn/ProjectDecorator)** | Folder colors, icons and navigation |
-
-[VRCIcons](https://github.com/VRCLearn/VRCIcons) is a companion icon library for VRChat and Modular Avatar.
+[**UnityDecorator**](https://github.com/VRCLearn/UnityDecorator) · [HierarchyDecorator](https://github.com/VRCLearn/HierarchyDecorator) · [InspectorDecorator](https://github.com/VRCLearn/InspectorDecorator) · [AnimationDecorator](https://github.com/VRCLearn/AnimationDecorator) · [VRCIcons](https://github.com/VRCLearn/VRCIcons)
 
 ## License
 
