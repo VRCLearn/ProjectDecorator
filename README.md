@@ -9,9 +9,9 @@
 <h1 align="center"><img src="docs/assets/demos/en-US/overview.svg" width="100%" alt="ProjectDecorator · Folder colors, icons and tree guides. Bookmarks and navigation history."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="docs/assets/buttons/en-US/upm.svg" alt="Install via Git"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="docs/assets/buttons/en-US/download.svg" alt="Download .unitypackage"></a>
   <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="docs/assets/buttons/en-US/vpm.svg" alt="Install with VPM"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="docs/assets/buttons/en-US/download.svg" alt="Download .unitypackage"></a>
+  <a href="#install-via-git"><img src="docs/assets/buttons/en-US/upm.svg" alt="Install via Git"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; Editor only &nbsp; · &nbsp; <a href="#installation">Installation</a> &nbsp; · &nbsp; <a href="#usage">User guide</a></p>

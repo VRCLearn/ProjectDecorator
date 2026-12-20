@@ -9,9 +9,9 @@
 <h1 align="center"><img src="assets/demos/ko-KR/overview.svg" width="100%" alt="ProjectDecorator · 폴더 색상과 아이콘, 계층 안내선. 북마크와 탐색 기록."></h1>
 
 <p align="center">
-  <a href="#install-via-git"><img src="assets/buttons/ko-KR/upm.svg" alt="Git으로 설치"></a>
-  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="assets/buttons/ko-KR/download.svg" alt=".unitypackage 다운로드"></a>
   <a href="https://vrclearn.github.io/ProjectDecorator/"><img src="assets/buttons/ko-KR/vpm.svg" alt="VPM으로 설치"></a>
+  <a href="https://github.com/VRCLearn/ProjectDecorator/releases/latest"><img src="assets/buttons/ko-KR/download.svg" alt=".unitypackage 다운로드"></a>
+  <a href="#install-via-git"><img src="assets/buttons/ko-KR/upm.svg" alt="Git으로 설치"></a>
 </p>
 
 <p align="center">Unity 2022.3+ &nbsp; · &nbsp; 에디터 전용 &nbsp; · &nbsp; <a href="#installation">설치</a> &nbsp; · &nbsp; <a href="#usage">사용 안내</a></p>
