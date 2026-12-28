@@ -18,7 +18,15 @@ class PackageTests(unittest.TestCase):
         self.assertNotIn("licensesUrl", manifest)
         self.assertIn("## License", (ROOT / "README.md").read_text(encoding="utf-8").splitlines())
         self.assertTrue(manifest["author"]["email"])
-        self.assertEqual(set(manifest.get("vpmDependencies", {})), set(["com.vrclearn.vrcicons"]))
+        self.assertEqual(manifest.get("vpmDependencies", {}), {
+            "com.vrclearn.editoricons": ">=1.0.0",
+            "com.vrclearn.vrcicons": ">=1.3.0"
+        })
+        listing = json.loads((ROOT / "source.json").read_bytes())
+        self.assertIn({
+            "url": "https://vrclearn.github.io/EditorIcons/index.json",
+            "packages": ["com.vrclearn.editoricons"],
+        }, listing["vpmRepos"])
         self.assertEqual(json.loads((ROOT / "source.json").read_bytes())["githubRepos"][0]["packages"], ["com.vrclearn.projectdecorator"])
         self.assertEqual(manifest["legacyFolders"], {"Assets/VRCLearn/ProjectDecorator": "cdd6638bd5e95314bba45469ca9c0bb2"})
 

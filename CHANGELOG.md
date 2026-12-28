@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-28
+
+### Changed
+
+- Include EditorIcons 1.0.0 and require VRCIcons 1.3.0 or later for VPM installs.
+
 ## [1.3.0] - 2026-12-17
 
 ### Added

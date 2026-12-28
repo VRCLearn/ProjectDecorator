@@ -22,7 +22,7 @@ https://github.com/VRCLearn/ProjectDecorator.git?path=/Packages/com.vrclearn.pro
 
 ### VPM & UnityPackage
 
-**使用 VCC 或 ALCOMD3？** [添加 VPM 仓库](https://vrclearn.github.io/ProjectDecorator/)，然后在项目中安装 **ProjectDecorator**。VPM 会同时安装 [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 或更高版本。
+**使用 VCC 或 ALCOMD3？** [添加 VPM 仓库](https://vrclearn.github.io/ProjectDecorator/)，然后在项目中安装 **ProjectDecorator**。VPM 会同时安装 EditorIcons 和 VRCIcons。
 
 <details>
 <summary><strong>手动添加 VPM 仓库</strong></summary>

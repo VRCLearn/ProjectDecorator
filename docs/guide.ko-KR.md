@@ -22,7 +22,7 @@ https://github.com/VRCLearn/ProjectDecorator.git?path=/Packages/com.vrclearn.pro
 
 ### VPM & UnityPackage
 
-**VCC 또는 ALCOMD3를 사용하시나요?** [VPM 저장소를 추가](https://vrclearn.github.io/ProjectDecorator/)한 다음 프로젝트에 **ProjectDecorator**를 설치하세요. VPM이 [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 이상도 함께 설치합니다.
+**VCC 또는 ALCOMD3를 사용하시나요?** [VPM 저장소를 추가](https://vrclearn.github.io/ProjectDecorator/)한 다음 프로젝트에 **ProjectDecorator**를 설치하세요. VPM이 EditorIcons와 VRCIcons를 함께 설치합니다.
 
 <details>
 <summary><strong>VPM 저장소 직접 추가</strong></summary>

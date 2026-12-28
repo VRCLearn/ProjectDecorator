@@ -18,7 +18,7 @@ For a local checkout, choose **Add package from disk** and select `Packages/com.
 
 ### VPM & UnityPackage
 
-**Using VCC or ALCOMD3?** [Add the VPM repository](https://vrclearn.github.io/ProjectDecorator/), then install **ProjectDecorator** in your project. VPM includes [VRCIcons](https://github.com/VRCLearn/VRCIcons) 1.0.0 or later.
+**Using VCC or ALCOMD3?** [Add the VPM repository](https://vrclearn.github.io/ProjectDecorator/), then install **ProjectDecorator** in your project. VPM installs EditorIcons and VRCIcons.
 
 <details>
 <summary><strong>Manual VPM repository URL</strong></summary>
