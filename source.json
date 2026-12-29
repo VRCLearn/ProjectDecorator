@@ -37,7 +37,6 @@
         "url": "https://github.com/VRCLearn/ProjectDecorator",
         "text": "Source and documentation"
     },
-    "stableOnly": true,
     "githubRepos": [
         {
             "repo": "VRCLearn/ProjectDecorator",
